@@ -42,32 +42,36 @@ export default function Config() {
     confirmarCambioMantenimiento,
     cancelarCambioMantenimiento,
     toastMessage,
-    showToast
+    showToast,
   } = useConfigState();
 
   return (
-    <div className={`config-page-container font-${textSize}`}>
+    <div
+      className={`config-page-container font-${textSize} ${
+        darkMode ? "dark-mode" : ""
+      }`}
+    >
       {toastMessage && (
-        <div className="config-toast">
-          <FaCheck size={16} color="var(--accent-color)" />
+        <div className="config-toast" role="status">
+          <FaCheck size={15} />
           <span>{toastMessage}</span>
         </div>
       )}
 
       <div className="config-inner-wrapper">
-        <div className="config-header-section">
+        <header className="config-header-section">
           <div>
-            <span className="config-subtitle">Preferencias y Seguridad</span>
-            <h1 className="config-title">Configuración del Sistema</h1>
+            <span className="config-subtitle">Configuración</span>
+            <h1 className="config-title">Ajustes del sistema</h1>
             <p className="config-description">
-              Personaliza tu experiencia visual y administra las funciones protegidas de gerencia.
+              Administra la apariencia general, avisos y controles protegidos de la cuenta.
             </p>
           </div>
           <div className="config-header-badge">
-            <FaGear className="fa-spin" />
-            <span>JC Casas POS</span>
+            <FaGear className="config-gear-spin" size={14} />
+            <span>{adminModeUnlocked ? "Admin activo" : "Estándar"}</span>
           </div>
-        </div>
+        </header>
 
         <div className="config-main-grid-two">
           <VisualSettingsCard

@@ -118,6 +118,17 @@ function VideoRestaurante() {
 function Home() {
   const landingRef = useRef(null);
   const [preguntaAbierta, setPreguntaAbierta] = useState(0);
+  const [mostrarVolverArriba, setMostrarVolverArriba] = useState(false);
+
+  useEffect(() => {
+    const actualizarVisibilidad = () => {
+      setMostrarVolverArriba(window.scrollY > 300);
+    };
+
+    actualizarVisibilidad();
+    window.addEventListener("scroll", actualizarVisibilidad, { passive: true });
+    return () => window.removeEventListener("scroll", actualizarVisibilidad);
+  }, []);
 
   useLayoutEffect(() => {
     const raiz = landingRef.current;
@@ -150,6 +161,13 @@ function Home() {
     elementos.forEach((elemento) => observador.observe(elemento));
     return () => observador.disconnect();
   }, []);
+
+  const irDirectoArriba = () => {
+    window.history.replaceState(null, "", "#lp-portada");
+    window.scrollTo({ top: 0, behavior: "auto" });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  };
 
   return (
     <div className="lp" ref={landingRef}>
@@ -185,6 +203,10 @@ function Home() {
                 <a
                   href="#cobertura"
                   className="lp-boton lp-boton--secundario lp-boton--grande"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    scrollToSection("cobertura");
+                  }}
                 >
                   Cómo llegar <FaArrowDown aria-hidden="true" />
                 </a>
@@ -462,20 +484,17 @@ function Home() {
         </section>
       </main>
 
-      <a
-        className="lp-volver-inicio"
-        href="#lp-portada"
+      <button
+        type="button"
+        className={`lp-volver-inicio${mostrarVolverArriba ? " lp-volver-inicio--visible" : ""}`}
         aria-label="Volver al inicio de la página"
         title="Volver arriba"
-        onClick={(event) => {
-          event.preventDefault();
-          window.history.pushState(null, "", "#lp-portada");
-          scrollToSection("lp-portada");
-        }}
+        hidden={!mostrarVolverArriba}
+        onClick={irDirectoArriba}
       >
         <FaArrowUp aria-hidden="true" />
         <span>Volver arriba</span>
-      </a>
+      </button>
     </div>
   );
 }

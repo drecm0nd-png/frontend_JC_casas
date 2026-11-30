@@ -19,29 +19,34 @@ export default function VisualSettingsCard({
   setOrderAlerts,
   autoScrollMenu,
   setAutoScrollMenu,
-  onSave
+  onSave,
 }) {
   return (
     <SectionCard
-      title="Configuración Visual & General"
-      action={<FaSliders color="var(--accent-color)" size={20} />}
+      title="Configuración visual y general"
+      className="cfg-visual-card"
+      action={<FaSliders className="cfg-card-icon" size={18} />}
     >
       <div className="config-options-list">
-        <div className={`config-option-row ${compactMode ? "compact" : ""}`}>
+        <div className={`config-option-row is-featured ${compactMode ? "compact" : ""}`}>
           <div className="config-option-info">
-            <span className="config-option-title">Modo Nocturno</span>
-            <span className="config-option-desc">Atenúa los tonos brillantes de la interfaz.</span>
+            <span className="config-option-title">Modo nocturno</span>
+            <span className="config-option-desc">Aplica tonos oscuros cálidos de café y beige.</span>
           </div>
           <label className="custom-switch">
-            <input type="checkbox" checked={darkMode} onChange={() => setDarkMode(!darkMode)} />
-            <span className="custom-slider"></span>
+            <input
+              type="checkbox"
+              checked={darkMode}
+              onChange={() => setDarkMode(!darkMode)}
+            />
+            <span className="custom-slider" />
           </label>
         </div>
 
         <div className={`config-option-row column-layout ${compactMode ? "compact" : ""}`}>
           <div className="config-option-info config-mb-sm">
-            <span className="config-option-title">Tamaño de Fuente</span>
-            <span className="config-option-desc">Escala tipográfica general del panel.</span>
+            <span className="config-option-title">Tamaño de fuente</span>
+            <span className="config-option-desc">Escala de lectura en las pantallas.</span>
           </div>
           <select
             className="config-select"
@@ -56,8 +61,8 @@ export default function VisualSettingsCard({
 
         <div className={`config-option-row column-layout ${compactMode ? "compact" : ""}`}>
           <div className="config-option-info config-mb-xs">
-            <span className="config-option-title">Brillo de Interfaz ({brightness}%)</span>
-            <span className="config-option-desc">Intensidad lumínica de los contenedores.</span>
+            <span className="config-option-title">Brillo de interfaz ({brightness}%)</span>
+            <span className="config-option-desc">Ajusta la intensidad visual de los paneles.</span>
           </div>
           <input
             type="range"
@@ -71,8 +76,8 @@ export default function VisualSettingsCard({
 
         <div className={`config-option-row ${compactMode ? "compact" : ""}`}>
           <div className="config-option-info">
-            <span className="config-option-title">Filtro para Daltónicos</span>
-            <span className="config-option-desc">Ajusta el contraste y color de acentos.</span>
+            <span className="config-option-title">Filtro para daltónicos</span>
+            <span className="config-option-desc">Adapta el contraste de acentos en pantalla.</span>
           </div>
           <label className="custom-switch">
             <input
@@ -80,14 +85,14 @@ export default function VisualSettingsCard({
               checked={colorBlindMode}
               onChange={() => setColorBlindMode(!colorBlindMode)}
             />
-            <span className="custom-slider"></span>
+            <span className="custom-slider" />
           </label>
         </div>
 
         <div className={`config-option-row ${compactMode ? "compact" : ""}`}>
           <div className="config-option-info">
-            <span className="config-option-title">Vista Compacta de Opciones</span>
-            <span className="config-option-desc">Reduce márgenes internos para ver más controles.</span>
+            <span className="config-option-title">Vista compacta</span>
+            <span className="config-option-desc">Reduce el espacio interno entre controles.</span>
           </div>
           <label className="custom-switch">
             <input
@@ -95,14 +100,14 @@ export default function VisualSettingsCard({
               checked={compactMode}
               onChange={() => setCompactMode(!compactMode)}
             />
-            <span className="custom-slider"></span>
+            <span className="custom-slider" />
           </label>
         </div>
 
         <div className={`config-option-row ${compactMode ? "compact" : ""}`}>
           <div className="config-option-info">
-            <span className="config-option-title">Alertas de Pedidos Activos</span>
-            <span className="config-option-desc">Muestra avisos cuando cambie el estado del pedido.</span>
+            <span className="config-option-title">Alertas de actividad</span>
+            <span className="config-option-desc">Muestra avisos cuando cambie el estado.</span>
           </div>
           <label className="custom-switch">
             <input
@@ -110,14 +115,14 @@ export default function VisualSettingsCard({
               checked={orderAlerts}
               onChange={() => setOrderAlerts(!orderAlerts)}
             />
-            <span className="custom-slider"></span>
+            <span className="custom-slider" />
           </label>
         </div>
 
         <div className={`config-option-row ${compactMode ? "compact" : ""}`}>
           <div className="config-option-info">
-            <span className="config-option-title">Desplazamiento Suave</span>
-            <span className="config-option-desc">Transiciones fluidas al navegar entre secciones.</span>
+            <span className="config-option-title">Desplazamiento suave</span>
+            <span className="config-option-desc">Transiciones fluidas al cambiar de vista.</span>
           </div>
           <label className="custom-switch">
             <input
@@ -125,14 +130,14 @@ export default function VisualSettingsCard({
               checked={autoScrollMenu}
               onChange={() => setAutoScrollMenu(!autoScrollMenu)}
             />
-            <span className="custom-slider"></span>
+            <span className="custom-slider" />
           </label>
         </div>
 
         <div className={`config-option-row ${compactMode ? "compact" : ""}`}>
           <div className="config-option-info">
-            <span className="config-option-title">Feedback Háptico / Sonoro</span>
-            <span className="config-option-desc">Avisos táctiles y confirmaciones en botones.</span>
+            <span className="config-option-title">Confirmación sonora o táctil</span>
+            <span className="config-option-desc">Señal ligera al activar acciones.</span>
           </div>
           <label className="custom-switch">
             <input
@@ -140,16 +145,16 @@ export default function VisualSettingsCard({
               checked={hapticFeedback}
               onChange={() => setHapticFeedback(!hapticFeedback)}
             />
-            <span className="custom-slider"></span>
+            <span className="custom-slider" />
           </label>
         </div>
 
         <button
           type="button"
           className="config-btn-action"
-          onClick={() => onSave("Preferencias visuales y generales guardadas.")}
+          onClick={() => onSave("Preferencias guardadas.")}
         >
-          Guardar Preferencias
+          Guardar preferencias
         </button>
       </div>
     </SectionCard>

@@ -1,62 +1,122 @@
-import { ProfileIcon, ProfileRow, ProfileSectionHead, ProfileToggle } from "../ProfileIcons";
+import SectionCard from "../../../../Components/SectionCard/SectionCard";
+import {
+  ProfileIcon,
+  ProfileRow,
+  ProfileSectionHead,
+  ProfileToggle,
+} from "../ProfileIcons";
 import "./ProfileSecuritySection.css";
 
 export default function ProfileSecuritySection({
   twoFactor,
   onToggleTwoFactor,
-  sessions,
   onOpenPassword,
-  onCloseSession
+  onOpenRecovery,
+  onOpenLogout,
+  onOpenDelete,
 }) {
   return (
-    <>
+    <section className="cfg-section cfg-security-section" aria-label="Seguridad">
       <ProfileSectionHead
         title="Seguridad"
-        desc="Protege tu acceso al panel y revisa dónde has iniciado sesión."
+        desc="Protege tu acceso, recupera tu clave y gestiona tu sesión."
+        badge={twoFactor ? "2FA activo" : "2FA inactivo"}
       />
-      <ProfileRow title="Contraseña" desc="Última actualización hace 3 meses. Cámbiala con frecuencia.">
-        <button type="button" className="cfg-btn cfg-btn-soft" onClick={onOpenPassword}>
-          <ProfileIcon name="key" size={16} /> Cambiar contraseña
-        </button>
-      </ProfileRow>
-      <ProfileRow
-        title="Verificación en dos pasos"
-        desc="Pide un código adicional al iniciar sesión desde un dispositivo nuevo."
-      >
-        <ProfileToggle
-          checked={twoFactor}
-          label="Verificación en dos pasos"
-          onChange={onToggleTwoFactor}
-        />
-      </ProfileRow>
 
-      <h3 className="cfg-subhead">Sesiones activas</h3>
-      <ul className="cfg-sessions">
-        {sessions.map((s) => (
-          <li key={s.id}>
-            <span className="cfg-session-icon">
-              <ProfileIcon name={s.icon} />
-            </span>
-            <div className="cfg-session-text">
-              <strong>{s.device}</strong>
-              <span>
-                {s.place} · {s.when}
-              </span>
+      <div className="cfg-security-stack">
+        <SectionCard
+          title="Contraseña y acceso"
+          className="cfg-sec-card"
+        >
+          <div className="cfg-sec-items">
+            <div className="cfg-sec-tile">
+              <ProfileRow
+                title="Cambiar contraseña"
+                desc="Actualiza tu contraseña actual por una nueva."
+              >
+                <button
+                  type="button"
+                  className="btn-add-more"
+                  onClick={onOpenPassword}
+                >
+                  <ProfileIcon name="key" size={16} />
+                  <span>Cambiar</span>
+                </button>
+              </ProfileRow>
             </div>
-            {s.current ? (
-              <span className="cfg-chip cfg-chip-ok">Este dispositivo</span>
-            ) : (
+
+            <div className="cfg-sec-tile">
+              <ProfileRow
+                title="Recuperar contraseña"
+                desc="Envía un enlace o código de recuperación a tu correo."
+              >
+                <button
+                  type="button"
+                  className="cfg-btn-ghost"
+                  onClick={onOpenRecovery}
+                >
+                  <ProfileIcon name="mail" size={16} />
+                  <span>Recuperar</span>
+                </button>
+              </ProfileRow>
+            </div>
+
+            <div className="cfg-sec-tile is-highlight">
+              <ProfileRow
+                title="Verificación en dos pasos"
+                desc="Pide un código adicional al iniciar sesión."
+              >
+                <ProfileToggle
+                  checked={twoFactor}
+                  label="Verificación en dos pasos"
+                  onChange={onToggleTwoFactor}
+                />
+              </ProfileRow>
+            </div>
+          </div>
+        </SectionCard>
+
+        <SectionCard
+          title="Sesión y cuenta"
+          variant="subcard"
+          className="cfg-sec-card"
+        >
+          <div className="cfg-sec-items">
+            <div className="cfg-sec-tile">
+              <ProfileRow
+                title="Cerrar sesión"
+                desc="Finaliza tu sesión activa en este equipo."
+              >
+                <button
+                  type="button"
+                  className="btn-add-more"
+                  onClick={onOpenLogout}
+                >
+                  <ProfileIcon name="logout" size={16} />
+                  <span>Cerrar sesión</span>
+                </button>
+              </ProfileRow>
+            </div>
+
+            <div className="cfg-danger-box">
+              <div className="cfg-row-text">
+                <span className="cfg-row-title is-danger-text">Eliminar cuenta</span>
+                <p className="cfg-row-desc">
+                  Borra de forma permanente tu cuenta y tus datos. Esta acción no se puede deshacer.
+                </p>
+              </div>
               <button
                 type="button"
-                className="cfg-btn cfg-btn-link"
-                onClick={() => onCloseSession(s.id)}
+                className="cfg-btn-danger"
+                onClick={onOpenDelete}
               >
-                Cerrar sesión
+                <ProfileIcon name="trash" size={16} />
+                <span>Eliminar</span>
               </button>
-            )}
-          </li>
-        ))}
-      </ul>
-    </>
+            </div>
+          </div>
+        </SectionCard>
+      </div>
+    </section>
   );
 }

@@ -1,5 +1,111 @@
-
+/* src/Pages/Profile/components/ProfilePreferencesSection/ProfilePreferencesSection.css */
 .cfg-prefs-section {
+  --pp-card-bg: #fbf7f0;
+  --pp-card-border: #dec8a8;
+  --pp-tile-bg: #f3e8d8;
+  --pp-tile-border: #d9be99;
+  --pp-tile-acc-bg: linear-gradient(135deg, #faf3e8 0%, #efe2ce 100%);
+  --pp-tile-acc-border: #cfa97a;
+  --pp-accent: #8c5229;
+  --pp-accent-hover: #6e3e1d;
+}
+
+:root[data-theme="dark"] .cfg-prefs-section,
+.dark .cfg-prefs-section,
+.dark-theme .cfg-prefs-section,
+.theme-dark .cfg-prefs-section {
+  --pp-card-bg: #352014;
+  --pp-card-border: #6e462b;
+  --pp-tile-bg: #452a1a;
+  --pp-tile-border: #754b2e;
+  --pp-tile-acc-bg: linear-gradient(135deg, #523320 0%, #3d2517 100%);
+  --pp-tile-acc-border: #8a5937;
+  --pp-accent: #e5be8e;
+  --pp-accent-hover: #f0cfa4;
+}
+
+.cfg-prefs-section .cfg-prefs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--component-gap, 1.5rem);
+  align-items: start;
+}
+
+.cfg-pref-card {
+  background-color: var(--pp-card-bg);
+  border-color: var(--pp-card-border);
+}
+
+.cfg-pref-list {
   display: flex;
   flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.cfg-pref-tile {
+  padding: 0.85rem 1.05rem;
+  border-radius: 14px;
+  background-color: var(--pp-tile-bg);
+  border: 1px solid var(--pp-tile-border);
+  border-left: 4px solid var(--pp-accent);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.cfg-pref-tile:hover {
+  border-color: var(--pp-accent);
+  transform: translateY(-1px);
+}
+
+.cfg-pref-tile.is-accent {
+  background: var(--pp-tile-acc-bg);
+  border-color: var(--pp-tile-acc-border);
+  border-left-color: var(--pp-accent-hover);
+}
+
+.cfg-pref-tile .cfg-row {
+  padding: 0;
+  border-bottom: none;
+}
+
+.cfg-prefs-section .cfg-select {
+  min-width: 11rem;
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-small, 0.875rem);
+  border-radius: 10px;
+}
+
+.cfg-prefs-section .cfg-save-bar {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 0.25rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cfg-pref-tile {
+    transition: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .cfg-prefs-section .cfg-prefs-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cfg-prefs-section .cfg-save-bar {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .cfg-prefs-section .cfg-select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .cfg-prefs-section .cfg-save-bar .cfg-btn-save {
+    width: 100%;
+    justify-content: center;
+  }
 }

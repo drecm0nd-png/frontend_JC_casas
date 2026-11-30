@@ -20,9 +20,7 @@ import "./Header.css";
 const PROFILE_TABS = [
   { id: "perfil", label: "Perfil" },
   { id: "seguridad", label: "Seguridad" },
-  { id: "notificaciones", label: "Notificaciones" },
   { id: "preferencias", label: "Preferencias" },
-  { id: "cuenta", label: "Cuenta" },
 ];
 
 function Header() {
@@ -93,15 +91,20 @@ function Header() {
   }, [currentPath]);
 
   const currentProfileTab = (() => {
-    if (location.state?.tab) return location.state.tab;
-    const params = new URLSearchParams(location.search);
-    const tabFromUrl = params.get("tab");
-    if (tabFromUrl) return tabFromUrl;
-    try {
-      return JSON.parse(localStorage.getItem("cfg:section") || '"perfil"');
-    } catch {
-      return "perfil";
-    }
+    const rawTab =
+      location.state?.tab ||
+      new URLSearchParams(location.search).get("tab") ||
+      (() => {
+        try {
+          return JSON.parse(localStorage.getItem("cfg:section") || '"perfil"');
+        } catch {
+          return "perfil";
+        }
+      })();
+
+    if (rawTab === "notificaciones") return "preferencias";
+    if (rawTab === "cuenta") return "seguridad";
+    return PROFILE_TABS.some((t) => t.id === rawTab) ? rawTab : "perfil";
   })();
 
   const currentPanelTab = (() => {
@@ -187,7 +190,6 @@ function Header() {
           items: PROFILE_TABS.map((tab) => ({
             label: tab.label,
             tabId: tab.id,
-            isDanger: tab.id === "cuenta",
           })),
         };
       case "/carrito":
@@ -375,9 +377,7 @@ function Header() {
                 <button
                   key={index}
                   type="button"
-                  className={`subnav-link ${active ? "is-active" : ""} ${
-                    link.isDanger ? "is-danger" : ""
-                  }`}
+                  className={`subnav-link ${active ? "is-active" : ""}`}
                   aria-current={active ? "page" : undefined}
                   onClick={() => handleItemAction(link)}
                 >
@@ -409,9 +409,7 @@ function Header() {
                 <button
                   key={index}
                   type="button"
-                  className={`mobile-nav-link ${active ? "is-active" : ""} ${
-                    link.isDanger ? "is-danger" : ""
-                  }`}
+                  className={`mobile-nav-link ${active ? "is-active" : ""}`}
                   aria-current={active ? "page" : undefined}
                   onClick={() => {
                     closeMenu();

@@ -1,8 +1,18 @@
+/* components/VisualSettingsCard/VisualSettingsCard.css */
+.cfg-visual-card {
+  background-color: var(--cfg-surface);
+  border-color: var(--cfg-border);
+}
+
+.cfg-card-icon {
+  color: var(--cfg-accent);
+}
+
 .config-options-list {
   display: flex;
   flex-direction: column;
-  gap: 0.95rem;
-  margin-top: 0.8rem;
+  gap: 0.85rem;
+  margin-top: 0.75rem;
 }
 
 .config-option-row {
@@ -10,26 +20,33 @@
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-  padding: 0.85rem 1rem;
-  background: var(--bg-subtle);
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
-  transition: padding 0.2s ease, gap 0.2s ease, background-color 0.25s ease, border-color 0.25s ease;
+  padding: 0.95rem 1.15rem;
+  background-color: var(--cfg-tile-bg);
+  border: 1px solid var(--cfg-tile-border);
+  border-left: 4px solid var(--cfg-accent);
+  border-radius: 14px;
+  transition:
+    padding 0.2s ease,
+    gap 0.2s ease,
+    background-color 0.22s ease,
+    border-color 0.22s ease,
+    transform 0.18s ease;
 }
 
-[data-theme="dark"] .config-option-row,
-:root.dark-mode .config-option-row,
-body.dark-mode .config-option-row,
-.dark-mode .config-option-row {
-  background: var(--color-card, #8f613f);
-  border-color: var(--color-stroke, #c49c74) !important;
-  outline: none !important;
-  box-shadow: none;
+.config-option-row:hover {
+  border-color: var(--cfg-accent);
+  transform: translateY(-1px);
+}
+
+.config-option-row.is-featured {
+  background: var(--cfg-tile-hi-bg);
+  border-color: var(--cfg-badge-border);
+  border-left-color: var(--cfg-accent-hover);
 }
 
 .config-option-row.compact {
-  padding: 0.58rem 0.85rem;
-  gap: 0.7rem;
+  padding: 0.65rem 0.95rem;
+  gap: 0.75rem;
 }
 
 .config-option-row.column-layout {
@@ -45,17 +62,17 @@ body.dark-mode .config-option-row,
 
 .config-option-title {
   font-weight: 700;
-  color: var(--text-main);
+  color: var(--cfg-ink);
   font-size: 0.95rem;
 }
 
 .config-option-desc {
   font-size: 0.82rem;
-  color: var(--text-muted);
+  color: var(--cfg-muted);
 }
 
 .config-mb-sm {
-  margin-bottom: 0.4rem;
+  margin-bottom: 0.35rem;
 }
 
 .config-mb-xs {
@@ -65,41 +82,27 @@ body.dark-mode .config-option-row,
 .config-select {
   width: 100%;
   padding: 0.75rem 1rem;
-  border-radius: 10px;
-  border: 1.5px solid var(--border-color);
-  background: var(--bg-card);
-  color: var(--text-main);
+  border-radius: 12px;
+  border: 1.5px solid var(--cfg-input-border);
+  background-color: var(--cfg-input-bg);
+  color: #2b190d;
+  font-family: inherit;
   font-weight: 600;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   outline: none;
   box-sizing: border-box;
-}
-
-[data-theme="dark"] .config-select,
-:root.dark-mode .config-select,
-body.dark-mode .config-select,
-.dark-mode .config-select {
-  background: var(--car-input-beige-bg, #e6d5c1);
-  color: var(--car-input-beige-text, #111111);
-  border-color: var(--car-input-beige-border, #b89e7d) !important;
-  outline: none !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .config-select:focus {
-  border-color: var(--accent-color);
+  border-color: var(--cfg-accent);
+  box-shadow: 0 0 0 3px rgba(140, 82, 41, 0.2);
 }
 
 .config-range-input {
   width: 100%;
-  accent-color: var(--accent-color);
+  accent-color: var(--cfg-accent);
   cursor: pointer;
-}
-
-[data-theme="dark"] .config-range-input,
-:root.dark-mode .config-range-input,
-body.dark-mode .config-range-input,
-.dark-mode .config-range-input {
-  accent-color: var(--car-input-beige-bg, #e6d5c1);
 }
 
 .custom-switch {
@@ -120,9 +123,9 @@ body.dark-mode .config-range-input,
   position: absolute;
   cursor: pointer;
   inset: 0;
-  background-color: #cbd5e1;
-  transition: 0.25s;
-  border-radius: 34px;
+  background-color: var(--cfg-switch-off);
+  transition: background-color 0.22s ease;
+  border-radius: 999px;
 }
 
 .custom-slider::before {
@@ -132,71 +135,50 @@ body.dark-mode .config-range-input,
   width: 20px;
   left: 3px;
   bottom: 3px;
-  background-color: #ffffff;
-  transition: 0.25s;
+  background-color: var(--cfg-switch-knob);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
   border-radius: 50%;
 }
 
 .custom-switch input:checked + .custom-slider {
-  background-color: var(--accent-color);
-}
-
-[data-theme="dark"] .custom-switch input:checked + .custom-slider,
-:root.dark-mode .custom-switch input:checked + .custom-slider,
-body.dark-mode .custom-switch input:checked + .custom-slider,
-.dark-mode .custom-switch input:checked + .custom-slider {
-  background-color: var(--color-switch-active, #eadbc3);
-}
-
-[data-theme="dark"] .custom-switch input:checked + .custom-slider::before,
-:root.dark-mode .custom-switch input:checked + .custom-slider::before,
-body.dark-mode .custom-switch input:checked + .custom-slider::before,
-.dark-mode .custom-switch input:checked + .custom-slider::before {
-  background-color: var(--color-switch-knob-active, #241207);
+  background-color: var(--cfg-switch-on);
 }
 
 .custom-switch input:checked + .custom-slider::before {
+  background-color: var(--cfg-switch-knob-on);
   transform: translateX(22px);
 }
 
 .config-btn-action {
-  margin-top: 0.4rem;
+  margin-top: 0.45rem;
   width: 100%;
-  padding: 0.95rem;
-  border: none;
+  padding: 0.9rem 1.1rem;
+  border: 1.5px solid var(--cfg-badge-border);
   border-radius: 12px;
-  background: var(--accent-color);
-  color: #ffffff;
+  background-color: var(--cfg-btn-bg);
+  color: var(--cfg-btn-text);
+  font-family: inherit;
   font-weight: 700;
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   cursor: pointer;
-  transition: background 0.2s ease, transform 0.2s ease;
-}
-
-[data-theme="dark"] .config-btn-action:not(.admin-btn),
-:root.dark-mode .config-btn-action:not(.admin-btn),
-body.dark-mode .config-btn-action:not(.admin-btn),
-.dark-mode .config-btn-action:not(.admin-btn) {
-  background: var(--car-beige-btn-bg, #e6d5c1);
-  color: var(--car-beige-btn-text, #111111);
-  border: 1.5px solid var(--car-beige-btn-border, #d4be9f);
-}
-
-[data-theme="dark"] .config-btn-action:not(.admin-btn):hover:not(:disabled),
-:root.dark-mode .config-btn-action:not(.admin-btn):hover:not(:disabled),
-body.dark-mode .config-btn-action:not(.admin-btn):hover:not(:disabled),
-.dark-mode .config-btn-action:not(.admin-btn):hover:not(:disabled) {
-  background: var(--car-beige-btn-hover-bg, #d8c2a6);
-  color: var(--car-beige-btn-hover-text, #000000);
-  border-color: var(--car-beige-btn-hover-border, #c8ad8b);
+  transition: background-color 0.2s ease, transform 0.16s ease;
 }
 
 .config-btn-action:hover:not(:disabled) {
-  background: var(--accent-hover);
-  transform: translateY(-2px);
+  background-color: var(--cfg-btn-hover);
+  transform: translateY(-1px);
 }
 
 .config-btn-action:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .config-option-row,
+  .custom-slider,
+  .custom-slider::before,
+  .config-btn-action {
+    transition: none;
+  }
 }

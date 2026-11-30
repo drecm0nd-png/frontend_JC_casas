@@ -3,20 +3,28 @@ import "./MaintenanceModal.css";
 
 export default function MaintenanceModal({
   isOpen,
-  nextState, // true = va a iniciar, false = va a desactivar
+  nextState,
   onConfirm,
-  onCancel
+  onCancel,
 }) {
   if (!isOpen) return null;
 
   const isStarting = nextState === true;
 
   return (
-    <div className="maint-modal-overlay" role="dialog" aria-modal="true">
-      <div className="maint-modal-card">
+    <div
+      className="maint-modal-overlay"
+      role="dialog"
+      aria-modal="true"
+      onClick={onCancel}
+    >
+      <div className="maint-modal-card" onClick={(e) => e.stopPropagation()}>
         <div className="maint-modal-header">
-          <div className="maint-modal-icon-badge">
-            <FaTriangleExclamation size={20} />
+          <div className="maint-modal-title-group">
+            <div className="maint-modal-icon-badge">
+              <FaTriangleExclamation size={18} />
+            </div>
+            <span className="maint-modal-kicker">Estado del sistema</span>
           </div>
           <button
             type="button"
@@ -24,20 +32,20 @@ export default function MaintenanceModal({
             className="maint-modal-close"
             aria-label="Cerrar modal"
           >
-            <FaXmark size={18} />
+            <FaXmark size={17} />
           </button>
         </div>
 
         <div className="maint-modal-body">
           <h3>
             {isStarting
-              ? "¿Estás seguro de iniciar el modo mantenimiento?"
-              : "¿Estás seguro de desactivar el modo mantenimiento?"}
+              ? "¿Activar el modo mantenimiento?"
+              : "¿Desactivar el modo mantenimiento?"}
           </h3>
           <p>
             {isStarting
-              ? "Al iniciarlo, se pausará temporalmente la toma de nuevos pedidos y operaciones en caja hasta que decidas reactivarlo."
-              : "Al desactivarlo, el sistema volverá a operar con normalidad y se habilitarán nuevamente los pedidos."}
+              ? "Se pausará temporalmente la actividad hasta que vuelvas a habilitarla."
+              : "El sistema volverá a funcionar con normalidad."}
           </p>
         </div>
 
@@ -52,9 +60,9 @@ export default function MaintenanceModal({
           <button
             type="button"
             onClick={onConfirm}
-            className={`maint-btn-confirm ${isStarting ? "start" : "stop"}`}
+            className="maint-btn-confirm"
           >
-            {isStarting ? "Iniciar" : "Desactivar"}
+            {isStarting ? "Activar" : "Desactivar"}
           </button>
         </div>
       </div>

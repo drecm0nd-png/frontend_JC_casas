@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   X,
@@ -8,7 +8,7 @@ import {
   Trash2,
   Copy,
   Sparkles,
-  Pencil,
+  SlidersHorizontal,
   ChevronDown,
   ChevronUp,
 } from "lucide-react";
@@ -54,12 +54,20 @@ export default function LunchBuilder({ isOpen, onClose, itemSeleccionado }) {
   const [observaciones, setObservaciones] = useState("");
 
   const [almuerzosAcumulados, setAlmuerzosAcumulados] = useState([]);
-  const [editandoIndex, setEditandoIndex] = useState(null);
+  const [indiceActivo, setIndiceActivo] = useState(null);
+  const [itemAEliminarKey, setItemAEliminarKey] = useState(null);
   const [mostrarOpcionesAnadir, setMostrarOpcionesAnadir] = useState(false);
-  const [indicesExpandidos, setIndicesExpandidos] = useState({});
   const [descripcionesVisibles, setDescripcionesVisibles] = useState({});
   const [errorValidacion, setErrorValidacion] = useState("");
   const [isShaking, setIsShaking] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) {
+      setErrorValidacion("");
+      setMostrarOpcionesAnadir(false);
+      setItemAEliminarKey(null);
+    }
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -69,30 +77,38 @@ export default function LunchBuilder({ isOpen, onClose, itemSeleccionado }) {
     setTimeout(() => setIsShaking(false), 500);
   };
 
-  const guardarAlmuerzoActualEnHistorial = () => {
+  const construirAlmuerzo = () => {
     const extraObj = DatosAdicionalesModal.find((a) => a.titulo === adicional);
-    const precioExtra = extraObj ? extraObj.precio : 0;
+    const precioAdicional = extraObj ? extraObj.precio : 0;
     const precioBase = itemSeleccionado?.precio || 22500;
 
-    const nuevoAlmuerzo = {
+    return {
+      nombre: itemSeleccionado?.nombre || "Almuerzo Corriente",
       principio: principio || "No seleccionado",
       proteina: proteina || "No seleccionado",
       acompanamiento: acompanamiento || "No seleccionado",
       adicional,
+      precioAdicional,
       bebida,
       observaciones,
-      precio: precioBase + precioExtra,
+      precioBase,
+      precio: precioBase + precioAdicional,
     };
+  };
 
-    let nuevaLista = [...almuerzosAcumulados];
-    if (editandoIndex !== null) {
-      nuevaLista[editandoIndex] = nuevoAlmuerzo;
-      setEditandoIndex(null);
-    } else {
-      nuevaLista.push(nuevoAlmuerzo);
-    }
-    setAlmuerzosAcumulados(nuevaLista);
-    setIndicesExpandidos((prev) => ({ ...prev, [nuevaLista.length - 1]: true }));
+  const sincronizarAlmuerzoActual = () => {
+    const nuevoAlmuerzo = construirAlmuerzo();
+
+    setAlmuerzosAcumulados((prev) => {
+      const copia = [...prev];
+      if (indiceActivo !== null && indiceActivo >= 0 && indiceActivo < copia.length) {
+        copia[indiceActivo] = nuevoAlmuerzo;
+        return copia;
+      }
+      const nextIndex = copia.length;
+      setIndiceActivo(nextIndex);
+      return [...copia, nuevoAlmuerzo];
+    });
   };
 
   const handleSiguientePaso = () => {
@@ -111,11 +127,21 @@ export default function LunchBuilder({ isOpen, onClose, itemSeleccionado }) {
 
     setErrorValidacion("");
     if (pasoActual === 5) {
-      guardarAlmuerzoActualEnHistorial();
+      sincronizarAlmuerzoActual();
       setPasoActual(6);
     } else if (pasoActual < 6) {
       setPasoActual((prev) => prev + 1);
     }
+  };
+
+  const handleAtras = () => {
+    setErrorValidacion("");
+    setMostrarOpcionesAnadir(false);
+    setItemAEliminarKey(null);
+    if (pasoActual === 6 && indiceActivo !== null) {
+      sincronizarAlmuerzoActual();
+    }
+    setPasoActual((prev) => Math.max(1, prev - 1));
   };
 
   const handleAgregarMismoAlmuerzo = () => {
@@ -123,7 +149,7 @@ export default function LunchBuilder({ isOpen, onClose, itemSeleccionado }) {
     const ultimo = almuerzosAcumulados[almuerzosAcumulados.length - 1];
     const nuevaLista = [...almuerzosAcumulados, { ...ultimo }];
     setAlmuerzosAcumulados(nuevaLista);
-    setIndicesExpandidos((prev) => ({ ...prev, [nuevaLista.length - 1]: true }));
+    setIndiceActivo(nuevaLista.length - 1);
     setMostrarOpcionesAnadir(false);
   };
 
@@ -134,7 +160,8 @@ export default function LunchBuilder({ isOpen, onClose, itemSeleccionado }) {
     setAdicional("Sin adicional");
     setBebida("Jugos Naturales");
     setObservaciones("");
-    setEditandoIndex(null);
+    setIndiceActivo(null);
+    setItemAEliminarKey(null);
     setMostrarOpcionesAnadir(false);
     setErrorValidacion("");
     setPasoActual(1);
@@ -143,27 +170,53 @@ export default function LunchBuilder({ isOpen, onClose, itemSeleccionado }) {
   const handleEditarAlmuerzo = (index) => {
     const target = almuerzosAcumulados[index];
     if (!target) return;
-    setPrincipio(target.principio);
-    setProteina(target.proteina);
-    setAcompanamiento(target.acompanamiento);
+    setPrincipio(target.principio === "No seleccionado" ? "" : target.principio);
+    setProteina(target.proteina === "No seleccionado" ? "" : target.proteina);
+    setAcompanamiento(
+      target.acompanamiento === "No seleccionado" ? "" : target.acompanamiento
+    );
     setAdicional(target.adicional || "Sin adicional");
     setBebida(target.bebida || "Jugos Naturales");
     setObservaciones(target.observaciones || "");
-    setEditandoIndex(index);
+    setIndiceActivo(index);
+    setItemAEliminarKey(null);
     setMostrarOpcionesAnadir(false);
+    setErrorValidacion("");
     setPasoActual(1);
   };
 
-  const handleEliminarAlmuerzo = (index) => {
+  const handleConfirmarEliminarAlmuerzo = (index) => {
     const filtrados = almuerzosAcumulados.filter((_, i) => i !== index);
     setAlmuerzosAcumulados(filtrados);
+    setItemAEliminarKey(null);
+
+    if (indiceActivo === index) {
+      setIndiceActivo(null);
+    } else if (indiceActivo !== null && indiceActivo > index) {
+      setIndiceActivo(indiceActivo - 1);
+    }
+
     if (filtrados.length === 0) {
       handleAgregarAlmuerzoDiferente();
     }
   };
 
-  const toggleExpandir = (index) => {
-    setIndicesExpandidos((prev) => ({ ...prev, [index]: !prev[index] }));
+  const handleConfirmarEliminarAdicional = (index) => {
+    setAlmuerzosAcumulados((prev) =>
+      prev.map((alm, i) => {
+        if (i !== index) return alm;
+        return {
+          ...alm,
+          adicional: "Sin adicional",
+          precioAdicional: 0,
+          precio: alm.precioBase,
+        };
+      })
+    );
+    if (indiceActivo === index) {
+      setAdicional("Sin adicional");
+    }
+    setItemAEliminarKey(null);
   };
 
   const toggleDescripcion = (e, id) => {
@@ -180,7 +233,7 @@ export default function LunchBuilder({ isOpen, onClose, itemSeleccionado }) {
 
   const obtenerTituloPaso = () => {
     const numeroAlmuerzoActual =
-      editandoIndex !== null ? editandoIndex + 1 : almuerzosAcumulados.length + 1;
+      indiceActivo !== null ? indiceActivo + 1 : almuerzosAcumulados.length + 1;
     const prefijoAlmuerzo = `Almuerzo ${numeroAlmuerzoActual}`;
 
     switch (pasoActual) {
@@ -195,11 +248,54 @@ export default function LunchBuilder({ isOpen, onClose, itemSeleccionado }) {
       case 5:
         return `${prefijoAlmuerzo} - Paso 5 de 6: Elige tu Bebida Incluida`;
       case 6:
-        return `Resumen y Confirmación de Tus Almuerzos`;
+        return `Paso 6 de 6: Resumen de Tus Almuerzos`;
       default:
         return "";
     }
   };
+
+  const renderGridOpciones = (datos, valorActual, setValor, mostrarPrecio = false) => (
+    <div className="modal-cards-grid-kfc">
+      {datos.map((item) => {
+        const isSelected = valorActual === item.titulo;
+        const showDesc = descripcionesVisibles[item.id];
+        return (
+          <div
+            key={item.id}
+            className={`modal-ingredient-card-kfc ${isSelected ? "selected" : ""}`}
+            onClick={() => {
+              setValor(item.titulo);
+              setErrorValidacion("");
+            }}
+          >
+            <div className="kfc-card-header-actions">
+              <button
+                type="button"
+                className="btn-toggle-desc-kfc"
+                onClick={(e) => toggleDescripcion(e, item.id)}
+                title="Ver descripción"
+              >
+                {showDesc ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+              </button>
+              {isSelected && (
+                <span className="card-check-badge-kfc">
+                  <Check size={14} />
+                </span>
+              )}
+            </div>
+            <div className="card-image-placeholder-kfc">
+              <span>[ IMG ]</span>
+            </div>
+            <h4 className="card-title-kfc">{item.titulo}</h4>
+            {mostrarPrecio && item.precioTexto && (
+              <span className="card-price-kfc">{item.precioTexto}</span>
+            )}
+            {showDesc && <p className="card-desc-kfc">{item.descripcion}</p>}
+          </div>
+        );
+      })}
+    </div>
+  );
 
   return (
     <div className="lunch-modal-overlay" onClick={onClose}>
@@ -254,317 +350,55 @@ export default function LunchBuilder({ isOpen, onClose, itemSeleccionado }) {
           </div>
         )}
 
-        {/* CONTENIDO DE LOS PASOS */}
-        <div className="step-content">
-          {/* PASO 1 - PRINCIPIO */}
+        {/* CONTENIDO */}
+        <div className="step-body-scroll">
           {pasoActual === 1 && (
             <div className="step-content">
               <label className="step-label">Opciones de Principio</label>
-              <div className="modal-cards-grid-kfc">
-                {DatosPrincipio.map((item) => {
-                  const isSelected = principio === item.titulo;
-                  const showDesc = descripcionesVisibles[item.id];
-                  return (
-                    <div
-                      key={item.id}
-                      className={`modal-ingredient-card-kfc ${isSelected ? "selected" : ""}`}
-                      onClick={() => {
-                        setPrincipio(item.titulo);
-                        setErrorValidacion("");
-                      }}
-                    >
-                      <div className="kfc-card-header-actions">
-                        <button
-                          type="button"
-                          className="btn-toggle-desc-kfc"
-                          onClick={(e) => toggleDescripcion(e, item.id)}
-                          title="Ver descripción"
-                        >
-                          {showDesc ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-                        </button>
-                        {isSelected && (
-                          <span className="card-check-badge-kfc">
-                            <Check size={14} />
-                          </span>
-                        )}
-                      </div>
-                      <div className="card-image-placeholder-kfc">
-                        <span>[ IMG ]</span>
-                      </div>
-                      <h4 className="card-title-kfc">{item.titulo}</h4>
-                      {showDesc && (
-                        <p className="card-desc-kfc">{item.descripcion}</p>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
+              {renderGridOpciones(DatosPrincipio, principio, setPrincipio)}
             </div>
           )}
 
-          {/* PASO 2 - PROTEÍNA */}
           {pasoActual === 2 && (
             <div className="step-content">
               <label className="step-label">Opciones de Proteína</label>
-              <div className="modal-cards-grid-kfc">
-                {DatosProteina.map((item) => {
-                  const isSelected = proteina === item.titulo;
-                  const showDesc = descripcionesVisibles[item.id];
-                  return (
-                    <div
-                      key={item.id}
-                      className={`modal-ingredient-card-kfc ${isSelected ? "selected" : ""}`}
-                      onClick={() => {
-                        setProteina(item.titulo);
-                        setErrorValidacion("");
-                      }}
-                    >
-                      <div className="kfc-card-header-actions">
-                        <button
-                          type="button"
-                          className="btn-toggle-desc-kfc"
-                          onClick={(e) => toggleDescripcion(e, item.id)}
-                          title="Ver descripción"
-                        >
-                          {showDesc ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-                        </button>
-                        {isSelected && (
-                          <span className="card-check-badge-kfc">
-                            <Check size={14} />
-                          </span>
-                        )}
-                      </div>
-                      <div className="card-image-placeholder-kfc">
-                        <span>[ IMG ]</span>
-                      </div>
-                      <h4 className="card-title-kfc">{item.titulo}</h4>
-                      {showDesc && (
-                        <p className="card-desc-kfc">{item.descripcion}</p>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
+              {renderGridOpciones(DatosProteina, proteina, setProteina)}
             </div>
           )}
 
-          {/* PASO 3 - ACOMPAÑAMIENTO */}
           {pasoActual === 3 && (
             <div className="step-content">
               <label className="step-label">Opciones de Acompañamiento</label>
-              <div className="modal-cards-grid-kfc">
-                {DatosAcompanamiento.map((item) => {
-                  const isSelected = acompanamiento === item.titulo;
-                  const showDesc = descripcionesVisibles[item.id];
-                  return (
-                    <div
-                      key={item.id}
-                      className={`modal-ingredient-card-kfc ${isSelected ? "selected" : ""}`}
-                      onClick={() => {
-                        setAcompanamiento(item.titulo);
-                        setErrorValidacion("");
-                      }}
-                    >
-                      <div className="kfc-card-header-actions">
-                        <button
-                          type="button"
-                          className="btn-toggle-desc-kfc"
-                          onClick={(e) => toggleDescripcion(e, item.id)}
-                          title="Ver descripción"
-                        >
-                          {showDesc ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-                        </button>
-                        {isSelected && (
-                          <span className="card-check-badge-kfc">
-                            <Check size={14} />
-                          </span>
-                        )}
-                      </div>
-                      <div className="card-image-placeholder-kfc">
-                        <span>[ IMG ]</span>
-                      </div>
-                      <h4 className="card-title-kfc">{item.titulo}</h4>
-                      {showDesc && (
-                        <p className="card-desc-kfc">{item.descripcion}</p>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
+              {renderGridOpciones(DatosAcompanamiento, acompanamiento, setAcompanamiento)}
             </div>
           )}
 
-          {/* PASO 4 - ADICIONALES */}
           {pasoActual === 4 && (
             <div className="step-content">
               <label className="step-label">Adicionales (Sopas & Ensaladas)</label>
-              <div className="modal-cards-grid-kfc">
-                {DatosAdicionalesModal.map((item) => {
-                  const isSelected = adicional === item.titulo;
-                  const showDesc = descripcionesVisibles[item.id];
-                  return (
-                    <div
-                      key={item.id}
-                      className={`modal-ingredient-card-kfc ${isSelected ? "selected" : ""}`}
-                      onClick={() => setAdicional(item.titulo)}
-                    >
-                      <div className="kfc-card-header-actions">
-                        <button
-                          type="button"
-                          className="btn-toggle-desc-kfc"
-                          onClick={(e) => toggleDescripcion(e, item.id)}
-                          title="Ver descripción"
-                        >
-                          {showDesc ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-                        </button>
-                        {isSelected && (
-                          <span className="card-check-badge-kfc">
-                            <Check size={14} />
-                          </span>
-                        )}
-                      </div>
-                      <div className="card-image-placeholder-kfc">
-                        <span>[ IMG ]</span>
-                      </div>
-                      <h4 className="card-title-kfc">{item.titulo}</h4>
-                      <span className="card-price-kfc">{item.precioTexto}</span>
-                      {showDesc && (
-                        <p className="card-desc-kfc">{item.descripcion}</p>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
+              {renderGridOpciones(DatosAdicionalesModal, adicional, setAdicional, true)}
             </div>
           )}
 
-          {/* PASO 5 - BEBIDAS */}
           {pasoActual === 5 && (
             <div className="step-content">
               <label className="step-label">Bebida Incluida</label>
-              <div className="modal-cards-grid-kfc">
-                {DatosBebidas.map((item) => {
-                  const isSelected = bebida === item.titulo;
-                  const showDesc = descripcionesVisibles[item.id];
-                  return (
-                    <div
-                      key={item.id}
-                      className={`modal-ingredient-card-kfc ${isSelected ? "selected" : ""}`}
-                      onClick={() => setBebida(item.titulo)}
-                    >
-                      <div className="kfc-card-header-actions">
-                        <button
-                          type="button"
-                          className="btn-toggle-desc-kfc"
-                          onClick={(e) => toggleDescripcion(e, item.id)}
-                          title="Ver descripción"
-                        >
-                          {showDesc ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-                        </button>
-                        {isSelected && (
-                          <span className="card-check-badge-kfc">
-                            <Check size={14} />
-                          </span>
-                        )}
-                      </div>
-                      <div className="card-image-placeholder-kfc">
-                        <span>[ IMG ]</span>
-                      </div>
-                      <h4 className="card-title-kfc">{item.titulo}</h4>
-                      <span className="card-price-kfc">{item.precioTexto}</span>
-                      {showDesc && (
-                        <p className="card-desc-kfc">{item.descripcion}</p>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
+              {renderGridOpciones(DatosBebidas, bebida, setBebida, true)}
             </div>
           )}
 
-          {/* PASO 6 - RESUMEN */}
+          {/* PASO 6 - RESUMEN TIPO TARJETA */}
           {pasoActual === 6 && (
-            <div className="step-content">
-              <h2 className="recommendation-title-bold">
-                Recomendación especial para el almuerzo
-              </h2>
-              <p className="step-desc">
-                Revisa el historial de tus almuerzos armados y añade notas si lo deseas.
-              </p>
-
-              <div className="accumulated-lunches-wrapper">
-                {almuerzosAcumulados.map((alm, idx) => {
-                  const isOpenAccordion = indicesExpandidos[idx];
-                  return (
-                    <div 
-                      key={idx} 
-                      className={`lunch-summary-accordion-card ${isOpenAccordion ? "open" : ""}`}
-                    >
-                      <div
-                        className="lunch-accordion-header"
-                        onClick={() => toggleExpandir(idx)}
-                      >
-                        <span className="lunch-number-badge">
-                          Almuerzo {idx + 1} - ${(alm.precio || 22500).toLocaleString("es-CO")}
-                        </span>
-                        <div
-                          className="lunch-accordion-right"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <div className="lunch-icon-actions">
-                            <button
-                              type="button"
-                              className="btn-icon-only edit"
-                              onClick={() => handleEditarAlmuerzo(idx)}
-                              title="Editar"
-                            >
-                              <Pencil size={18} />
-                            </button>
-                            {almuerzosAcumulados.length > 1 && (
-                              <button
-                                type="button"
-                                className="btn-icon-only delete"
-                                onClick={() => handleEliminarAlmuerzo(idx)}
-                                title="Eliminar"
-                              >
-                                <Trash2 size={18} />
-                              </button>
-                            )}
-                          </div>
-                          <span
-                            onClick={() => toggleExpandir(idx)}
-                            style={{ cursor: "pointer", display: "flex", alignItems: "center" }}
-                          >
-                            {isOpenAccordion ? (
-                              <ChevronUp size={20} />
-                            ) : (
-                              <ChevronDown size={20} />
-                            )}
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Siempre renderizado, manejado por la clase .open en CSS */}
-                      <div className="lunch-summary-details">
-                        <span>
-                          <strong>Principio:</strong> {alm.principio}
-                        </span>
-                        <span>
-                          <strong>Proteína:</strong> {alm.proteina}
-                        </span>
-                        <span>
-                          <strong>Acompañamiento:</strong> {alm.acompanamiento}
-                        </span>
-                        <span>
-                          <strong>Adicional:</strong> {alm.adicional}
-                        </span>
-                        <span>
-                          <strong>Bebida:</strong> {alm.bebida}
-                        </span>
-                      </div>
-                    </div>
-                  );
-                })}
+            <div className="lb-summary-card">
+              <div className="lb-summary-header">
+                <h2 className="lb-summary-title">Productos en Pedido</h2>
+                <button
+                  type="button"
+                  className="lb-btn-add-top"
+                  onClick={() => setMostrarOpcionesAnadir((prev) => !prev)}
+                >
+                  <Plus size={16} /> Añadir Almuerzo
+                </button>
               </div>
 
               {mostrarOpcionesAnadir && (
@@ -591,10 +425,138 @@ export default function LunchBuilder({ isOpen, onClose, itemSeleccionado }) {
                 </div>
               )}
 
+              <ul className="lb-items-list">
+                {almuerzosAcumulados.map((alm, idx) => {
+                  const lunchKey = `lunch-${idx}`;
+                  const extraKey = `extra-${idx}`;
+                  const tieneAdicional =
+                    alm.adicional && alm.adicional !== "Sin adicional";
+
+                  return (
+                    <React.Fragment key={idx}>
+                      {/* FILA 1: ALMUERZO BASE */}
+                      <li className="lb-item-row">
+                        {itemAEliminarKey !== lunchKey ? (
+                          <div className="lb-item-content">
+                            <div className="lb-item-left">
+                              <span className="lb-item-qty">1x</span>
+                              <div className="lb-item-main">
+                                <span className="lb-item-name">{alm.nombre}</span>
+                                <span className="lb-item-details-pill">
+                                  {alm.principio} • {alm.proteina} • {alm.acompanamiento} •{" "}
+                                  {alm.bebida}
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="lb-item-right">
+                              <span className="lb-item-price">
+                                {(alm.precioBase || 22500).toLocaleString("es-CO")} $
+                              </span>
+
+                              <button
+                                type="button"
+                                onClick={() => handleEditarAlmuerzo(idx)}
+                                title="Personalizar componentes del almuerzo"
+                                className="lb-btn-action-icon edit"
+                              >
+                                <SlidersHorizontal size={16} />
+                              </button>
+
+                              {almuerzosAcumulados.length > 1 && (
+                                <button
+                                  type="button"
+                                  onClick={() => setItemAEliminarKey(lunchKey)}
+                                  title="Eliminar almuerzo"
+                                  className="lb-btn-action-icon delete"
+                                >
+                                  <Trash2 size={16} />
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="lb-confirm-delete-box">
+                            <span>¿Eliminar este almuerzo?</span>
+                            <div className="lb-confirm-btns">
+                              <button
+                                type="button"
+                                onClick={() => handleConfirmarEliminarAlmuerzo(idx)}
+                                className="lb-btn-yes-delete"
+                              >
+                                Sí
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setItemAEliminarKey(null)}
+                                className="lb-btn-cancel-delete"
+                              >
+                                No
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                      </li>
+
+                      {/* FILA 2: ADICIONAL SEPARADO */}
+                      {tieneAdicional && (
+                        <li className="lb-item-row">
+                          {itemAEliminarKey !== extraKey ? (
+                            <div className="lb-item-content">
+                              <div className="lb-item-left">
+                                <span className="lb-item-qty">1x</span>
+                                <div className="lb-item-main">
+                                  <span className="lb-item-name">
+                                    {alm.adicional} (Adicional)
+                                  </span>
+                                </div>
+                              </div>
+
+                              <div className="lb-item-right">
+                                <span className="lb-item-price">
+                                  {(alm.precioAdicional || 0).toLocaleString("es-CO")} $
+                                </span>
+
+                                <button
+                                  type="button"
+                                  onClick={() => setItemAEliminarKey(extraKey)}
+                                  title="Eliminar adicional"
+                                  className="lb-btn-action-icon delete"
+                                >
+                                  <Trash2 size={16} />
+                                </button>
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="lb-confirm-delete-box">
+                              <span>¿Eliminar adicional?</span>
+                              <div className="lb-confirm-btns">
+                                <button
+                                  type="button"
+                                  onClick={() => handleConfirmarEliminarAdicional(idx)}
+                                  className="lb-btn-yes-delete"
+                                >
+                                  Sí
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setItemAEliminarKey(null)}
+                                  className="lb-btn-cancel-delete"
+                                >
+                                  No
+                                </button>
+                              </div>
+                            </div>
+                          )}
+                        </li>
+                      )}
+                    </React.Fragment>
+                  );
+                })}
+              </ul>
+
               <div className="comments-box">
-                <label className="step-label" style={{ fontSize: "0.95rem" }}>
-                  Observaciones para la cocina
-                </label>
+                <label className="comments-label">Observaciones para la cocina</label>
                 <textarea
                   placeholder="Ej: Sin hielo, carne bien asada..."
                   value={observaciones}
@@ -605,60 +567,49 @@ export default function LunchBuilder({ isOpen, onClose, itemSeleccionado }) {
               </div>
             </div>
           )}
+        </div>
 
-          {/* BOTONES */}
-          <div className="step-actions-stacked">
-            <div className="top-row-buttons">
-              {pasoActual > 1 ? (
-                <button
-                  type="button"
-                  className="btn-action-large btn-cancel-large"
-                  onClick={() => {
-                    setPasoActual(pasoActual - 1);
-                    setErrorValidacion("");
-                  }}
-                >
-                  <ArrowLeft size={18} /> Atrás
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  className="btn-action-large btn-cancel-large"
-                  onClick={onClose}
-                >
-                  Cancelar
-                </button>
-              )}
-
-              {pasoActual === 6 ? (
-                <button
-                  type="button"
-                  className="btn-action-large btn-add-more-large"
-                  onClick={() => setMostrarOpcionesAnadir(!mostrarOpcionesAnadir)}
-                >
-                  <Plus size={18} /> Añadir almuerzo
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  className="btn-action-large btn-save-large"
-                  onClick={handleSiguientePaso}
-                >
-                  Siguiente
-                </button>
-              )}
-            </div>
-
-            {pasoActual === 6 && (
+        {/* BOTONES INFERIORES */}
+        <div className="step-actions-stacked">
+          <div className="top-row-buttons">
+            {pasoActual > 1 ? (
               <button
                 type="button"
-                className="btn-action-full btn-finish-large"
-                onClick={handleConfirmarPedido}
+                className="btn-action-large btn-cancel-large"
+                onClick={handleAtras}
               >
-                Confirmar y ver en Carrito (${totalPedido.toLocaleString("es-CO")})
+                <ArrowLeft size={18} /> Atrás
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="btn-action-large btn-cancel-large"
+                onClick={onClose}
+              >
+                Cancelar
+              </button>
+            )}
+
+            {pasoActual < 6 && (
+              <button
+                type="button"
+                className="btn-action-large btn-save-large"
+                onClick={handleSiguientePaso}
+              >
+                Siguiente
               </button>
             )}
           </div>
+
+          {pasoActual === 6 && (
+            <button
+              type="button"
+              className="btn-action-full btn-finish-large"
+              onClick={handleConfirmarPedido}
+            >
+              Agregar al Carrito ({totalPedido.toLocaleString("es-CO")} $)
+            </button>
+          )}
         </div>
       </div>
     </div>

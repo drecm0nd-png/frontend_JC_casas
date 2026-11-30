@@ -17,18 +17,19 @@ export default function AdminPanelCard({
   setAutoPrintTickets,
   auditLogLevel,
   setAuditLogLevel,
-  onSave
+  onSave,
 }) {
   return (
     <SectionCard
-      title="Panel de Administrador"
+      title="Seguridad y control avanzado"
+      variant="subcard"
       className="admin-card"
-      action={<FaUserShield color="#7c3aed" size={20} />}
+      action={<FaUserShield className="cfg-card-icon" size={18} />}
     >
       <div className="master-admin-switch">
         <div className="config-option-info">
-          <span className="config-option-title">Desbloquear Funciones de Admin</span>
-          <span className="config-option-desc">Requiere clave o credenciales gerenciales.</span>
+          <span className="config-option-title">Desbloquear controles avanzados</span>
+          <span className="config-option-desc">Habilita opciones sensibles de operación y estado.</span>
         </div>
         <label className="custom-switch admin-switch">
           <input
@@ -36,30 +37,38 @@ export default function AdminPanelCard({
             checked={adminModeUnlocked}
             onChange={() => setAdminModeUnlocked(!adminModeUnlocked)}
           />
-          <span className="custom-slider"></span>
+          <span className="custom-slider" />
         </label>
       </div>
 
-      <div className={`config-dev-wrapper ${adminModeUnlocked ? "unlocked" : "locked"}`}>
-        <div className={`config-lock-overlay ${adminModeUnlocked ? "is-dismissed" : ""}`}>
+      <div
+        className={`config-dev-wrapper ${
+          adminModeUnlocked ? "unlocked" : "locked"
+        }`}
+      >
+        <div
+          className={`config-lock-overlay ${
+            adminModeUnlocked ? "is-dismissed" : ""
+          }`}
+        >
           <div className="config-lock-icon-wrap">
-            <FaLock size={26} />
+            <FaLock size={22} />
           </div>
           <span>
-            Área restringida. Activa el interruptor superior para ver información del sistema y controles de gerencia.
+            Activa el interruptor superior para ajustar seguridad, reposo y respaldo.
           </span>
         </div>
 
         <div className="config-options-list admin-options">
-          <div className="config-option-row">
+          <div className="config-option-row is-featured">
             <div className="config-option-info">
               <span className="config-option-title">
-                Modo Mantenimiento {maintenanceMode ? "(Activo)" : "(Inactivo)"}
+                Modo mantenimiento {maintenanceMode ? "(Activo)" : "(Inactivo)"}
               </span>
               <span className="config-option-desc">
                 {maintenanceMode
-                  ? "El sistema está en mantenimiento. Haz clic para desactivar."
-                  : "Pausa temporalmente nuevos pedidos en caja."}
+                  ? "El sistema está pausado temporalmente."
+                  : "Pausa temporalmente las operaciones activas."}
               </span>
             </div>
             <label className="custom-switch admin-switch">
@@ -69,14 +78,14 @@ export default function AdminPanelCard({
                 disabled={!adminModeUnlocked}
                 onChange={onToggleMaintenance}
               />
-              <span className="custom-slider"></span>
+              <span className="custom-slider" />
             </label>
           </div>
 
           <div className="config-option-row">
             <div className="config-option-info">
-              <span className="config-option-title">Impresión Automática de Comandas</span>
-              <span className="config-option-desc">Envía el recibo a cocina al confirmar pago.</span>
+              <span className="config-option-title">Impresión automática</span>
+              <span className="config-option-desc">Genera comprobante al confirmar cada acción.</span>
             </div>
             <label className="custom-switch admin-switch">
               <input
@@ -85,14 +94,14 @@ export default function AdminPanelCard({
                 disabled={!adminModeUnlocked}
                 onChange={() => setAutoPrintTickets(!autoPrintTickets)}
               />
-              <span className="custom-slider"></span>
+              <span className="custom-slider" />
             </label>
           </div>
 
           <div className="config-option-row column-layout">
             <div className="config-option-info config-mb-sm">
-              <span className="config-option-title">Nivel de Registro de Auditoría</span>
-              <span className="config-option-desc">Detalle de eventos y acciones del sistema.</span>
+              <span className="config-option-title">Nivel de auditoría</span>
+              <span className="config-option-desc">Alcance del registro de eventos del sistema.</span>
             </div>
             <select
               className="config-select admin-select"
@@ -100,16 +109,16 @@ export default function AdminPanelCard({
               disabled={!adminModeUnlocked}
               onChange={(e) => setAuditLogLevel(e.target.value)}
             >
-              <option value="basic">Básico (Solo errores y pagos)</option>
-              <option value="detailed">Detallado (Pedidos, inventario y sesiones)</option>
-              <option value="debug">Diagnóstico Completo (Debug)</option>
+              <option value="basic">Básico (Errores y cambios clave)</option>
+              <option value="detailed">Detallado (Actividad y sesiones)</option>
+              <option value="debug">Diagnóstico completo</option>
             </select>
           </div>
 
           <div className="config-option-row">
             <div className="config-option-info">
-              <span className="config-option-title">Modo en Reposo (Screen Saver)</span>
-              <span className="config-option-desc">Activa salvapantallas tras inactividad.</span>
+              <span className="config-option-title">Bloqueo por inactividad</span>
+              <span className="config-option-desc">Activa reposo tras un tiempo sin uso.</span>
             </div>
             <label className="custom-switch admin-switch">
               <input
@@ -118,14 +127,14 @@ export default function AdminPanelCard({
                 disabled={!adminModeUnlocked}
                 onChange={() => setScreenSaverMode(!screenSaverMode)}
               />
-              <span className="custom-slider"></span>
+              <span className="custom-slider" />
             </label>
           </div>
 
           <div className="config-option-row column-layout">
             <div className="config-option-info config-mb-sm">
-              <span className="config-option-title">Tiempo para Reposo (Minutos)</span>
-              <span className="config-option-desc">Lapso sin uso para oscurecer pantalla.</span>
+              <span className="config-option-title">Tiempo de espera</span>
+              <span className="config-option-desc">Minutos antes de entrar en reposo.</span>
             </div>
             <select
               className="config-select admin-select"
@@ -133,16 +142,16 @@ export default function AdminPanelCard({
               disabled={!adminModeUnlocked}
               onChange={(e) => setSleepTimeout(e.target.value)}
             >
-              <option value="5">5 Minutos</option>
-              <option value="15">15 Minutos (Recomendado)</option>
-              <option value="30">30 Minutos</option>
+              <option value="5">5 minutos</option>
+              <option value="15">15 minutos</option>
+              <option value="30">30 minutos</option>
             </select>
           </div>
 
           <div className="config-option-row">
             <div className="config-option-info">
-              <span className="config-option-title">Respaldo Automático Local</span>
-              <span className="config-option-desc">Copia de seguridad en almacenamiento interno.</span>
+              <span className="config-option-title">Respaldo automático</span>
+              <span className="config-option-desc">Guarda copias periódicas del estado local.</span>
             </div>
             <label className="custom-switch admin-switch">
               <input
@@ -151,32 +160,32 @@ export default function AdminPanelCard({
                 disabled={!adminModeUnlocked}
                 onChange={() => setAutoBackup(!autoBackup)}
               />
-              <span className="custom-slider"></span>
+              <span className="custom-slider" />
             </label>
           </div>
 
           <div className="config-option-row column-layout">
             <div className="config-option-info config-mb-md">
-              <span className="config-option-title">Información del Sistema</span>
-              <span className="config-option-desc">Diagnóstico técnico del entorno actual.</span>
+              <span className="config-option-title">Estado del entorno</span>
+              <span className="config-option-desc">Resumen técnico de la sesión actual.</span>
             </div>
 
             <div className="system-info-box">
               <div className="system-info-row">
-                <span>Versión del Software:</span>
-                <strong>JC-POS v2.4.1 (Stable)</strong>
+                <span>Versión:</span>
+                <strong>v2.4.1</strong>
               </div>
               <div className="system-info-row">
-                <span>Entorno de Ejecución:</span>
-                <strong>React / Vite (Client)</strong>
+                <span>Entorno:</span>
+                <strong>Web / Vite</strong>
               </div>
               <div className="system-info-row">
-                <span>Estado de Red:</span>
-                <strong className="status-connected">● Conectado (Fibra 50Mbps)</strong>
+                <span>Conexión:</span>
+                <strong className="status-connected">Activa</strong>
               </div>
               <div className="system-info-row">
-                <span>Memoria Local:</span>
-                <strong>14.2 MB / 50 MB Usados</strong>
+                <span>Almacenamiento:</span>
+                <strong>Sincronizado</strong>
               </div>
             </div>
           </div>
@@ -185,9 +194,9 @@ export default function AdminPanelCard({
             type="button"
             className="config-btn-action admin-btn"
             disabled={!adminModeUnlocked}
-            onClick={() => onSave("Parámetros de administración guardados.")}
+            onClick={() => onSave("Ajustes de seguridad guardados.")}
           >
-            Guardar Configuración Admin
+            Guardar seguridad
           </button>
         </div>
       </div>
