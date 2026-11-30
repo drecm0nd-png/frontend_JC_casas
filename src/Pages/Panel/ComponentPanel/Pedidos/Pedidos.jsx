@@ -1,80 +1,174 @@
 import React, { useState } from "react";
-import { 
-  CheckCircle2, 
-  Clock, 
-  XCircle, 
-  Search, 
-  MapPin, 
-  ChevronDown, 
-  Phone, 
-  Calendar 
+import {
+  CheckCircle2,
+  Clock,
+  XCircle,
+  Search,
+  MapPin,
+  ChevronDown,
+  Phone,
+  User,
+  Wallet,
+  Truck,
+  Receipt
 } from "lucide-react";
+import "../../../Car/components/OrdersMonitorColumn/OrdersMonitorColumn.css";
 import "./Pedidos.css";
+
+const ESTADO_LABELS = {
+  confirmado: "Confirmado",
+  pendiente: "Pendiente",
+  enviado: "Enviado",
+  entregado: "Entregado",
+  cancelado: "Cancelado"
+};
 
 export default function HistorialPedidos() {
   const [activeFilter, setActiveFilter] = useState("todos");
   const [searchTerm, setSearchTerm] = useState("");
-  const [expandedId, setExpandedId] = useState("PED-003"); // PED-003 abierto por defecto
+  const [expandedId, setExpandedId] = useState("JC-8492");
 
   const [pedidos, setPedidos] = useState([
     {
-      id: "PED-001",
-      direccion: "Triunfo 1 - Soacha",
+      id: "JC-8492",
+      titulo: "Almuerzo Corriente / Ejecutivo",
+      tiempo: "10 - 15 min",
       cliente: "Carlos Pérez",
-      telefono: "3101234567",
-      fecha: "2026-11-03 12:30 PM",
-      estado: "entregado",
-      precio: "$14.500",
-      platillos: ["Sopa del día", "Pollo Asado", "Ensalada"]
+      telefono: "310 123 4567",
+      direccion: "Calle 30 Sur # 12-45, Soacha, Prado Vegas",
+      metodoPago: "efectivo",
+      tipoEfectivo: "billete", // "billete" | "monto"
+      billeteSeleccionado: 50000,
+      montoEscrito: null,
+      costoEnvio: 4000,
+      total: 30500,
+      estado: "enviado",
+      platillos: ["Almuerzo Corriente", "Sopa de Ajiaco (Adicional)"]
+    },
+    {
+      id: "JC-8495",
+      titulo: "Bandeja Paisa Especial + Jugo",
+      tiempo: "25 min",
+      cliente: "María Rodríguez",
+      telefono: "320 987 6543",
+      direccion: "Prado Vegas Cra 4 #12, Soacha",
+      metodoPago: "efectivo",
+      tipoEfectivo: "monto",
+      billeteSeleccionado: null,
+      montoEscrito: 40000,
+      costoEnvio: 4000,
+      total: 35000,
+      estado: "confirmado",
+      platillos: ["Bandeja Paisa Especial", "Jugo Natural en Leche"]
     },
     {
       id: "PED-002",
-      direccion: "Prado Vegas Cra 4 #12",
-      cliente: "María Rodríguez",
-      telefono: "3209876543",
-      fecha: "2026-11-03 01:00 PM",
+      titulo: "Carne Molida + Jugos Naturales + Sopa del día",
+      tiempo: "20 - 30 min",
+      cliente: "Laura Gómez",
+      telefono: "311 456 7890",
+      direccion: "Triunfo 1 - Soacha",
+      metodoPago: "nequi",
+      tipoEfectivo: null,
+      billeteSeleccionado: null,
+      montoEscrito: null,
+      costoEnvio: 4000,
+      total: 29000,
       estado: "pendiente",
-      precio: "$29.000",
       platillos: ["Carne Molida", "Jugos Naturales", "Sopa del día"]
     },
     {
+      id: "PED-001",
+      titulo: "Pollo Asado + Sopa del día + Ensalada",
+      tiempo: "Entregado",
+      cliente: "Andrés Martínez",
+      telefono: "314 222 3344",
+      direccion: "Ciudad Verde Conjunto Tulipán",
+      metodoPago: "daviplata",
+      tipoEfectivo: null,
+      billeteSeleccionado: null,
+      montoEscrito: null,
+      costoEnvio: 4000,
+      total: 14500,
+      estado: "entregado",
+      platillos: ["Sopa del día", "Pollo Asado", "Ensalada"]
+    },
+    {
       id: "PED-003",
-      direccion: "Hogares Soacha Torre 5",
+      titulo: "Sopa del día + Carne Molida + Ensalada",
+      tiempo: "Cancelado",
       cliente: "Alejandro Torres",
-      telefono: "3159876543",
-      fecha: "2026-11-03 01:25 PM",
+      telefono: "315 987 6543",
+      direccion: "Hogares Soacha Torre 5",
+      metodoPago: "efectivo",
+      tipoEfectivo: "billete",
+      billeteSeleccionado: 20000,
+      montoEscrito: null,
+      costoEnvio: 4000,
+      total: 14500,
       estado: "cancelado",
-      precio: "$14.500",
       platillos: ["Sopa del día", "Carne Molida", "Ensalada"]
     }
   ]);
 
   const handleStatusChange = (id, newStatus) => {
-    setPedidos(
-      pedidos.map((p) => (p.id === id ? { ...p, estado: newStatus } : p))
+    setPedidos((prev) =>
+      prev.map((p) => (p.id === id ? { ...p, estado: newStatus } : p))
     );
   };
 
   const toggleAccordion = (id) => {
-    setExpandedId(expandedId === id ? null : id);
+    setExpandedId((prev) => (prev === id ? null : id));
+  };
+
+  const getProgressWidth = (estado) => {
+    switch (estado) {
+      case "pendiente":
+        return "25%";
+      case "confirmado":
+        return "50%";
+      case "enviado":
+        return "80%";
+      case "entregado":
+        return "100%";
+      case "cancelado":
+        return "0%";
+      default:
+        return "50%";
+    }
+  };
+
+  const renderDetallePago = (pedido) => {
+    if (pedido.metodoPago !== "efectivo") {
+      return pedido.metodoPago.toUpperCase();
+    }
+    if (pedido.tipoEfectivo === "billete" && pedido.billeteSeleccionado) {
+      return `Efectivo — Billete de ${pedido.billeteSeleccionado.toLocaleString("es-CO")} $`;
+    }
+    if (pedido.tipoEfectivo === "monto" && pedido.montoEscrito) {
+      return `Efectivo — Monto ingresado: ${pedido.montoEscrito.toLocaleString("es-CO")} $`;
+    }
+    return "Efectivo";
   };
 
   const filteredPedidos = pedidos.filter((p) => {
     const matchesFilter =
       activeFilter === "todos" || p.estado === activeFilter;
+    const term = searchTerm.toLowerCase();
     const matchesSearch =
-      p.cliente.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      p.direccion.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      p.id.toLowerCase().includes(searchTerm.toLowerCase());
+      p.cliente.toLowerCase().includes(term) ||
+      p.direccion.toLowerCase().includes(term) ||
+      p.id.toLowerCase().includes(term) ||
+      p.titulo.toLowerCase().includes(term);
     return matchesFilter && matchesSearch;
   });
 
   return (
     <div className="pedidos-main-card">
       <div className="pedidos-header">
-        <h2 className="pedidos-title">Historial de Pedidos</h2>
+        <h2 className="pedidos-title">Gestión y Historial de Pedidos</h2>
         <p className="pedidos-subtitle">
-          Visualiza y filtra los pedidos registrados.
+          Haz clic sobre cualquier tarjeta para ver el detalle completo del cliente, pago y entrega.
         </p>
       </div>
 
@@ -97,9 +191,13 @@ export default function HistorialPedidos() {
             <Clock size={24} />
           </div>
           <div>
-            <p className="kpi-label">PENDIENTES POR ENTREGAR</p>
+            <p className="kpi-label">EN CURSO (PEND. / CONF. / ENV.)</p>
             <h3 className="kpi-value">
-              {pedidos.filter((p) => p.estado === "pendiente").length}
+              {
+                pedidos.filter((p) =>
+                  ["pendiente", "confirmado", "enviado"].includes(p.estado)
+                ).length
+              }
             </h3>
           </div>
         </div>
@@ -117,14 +215,14 @@ export default function HistorialPedidos() {
         </div>
       </div>
 
-      {/* Registros e Inputs */}
+      {/* Buscador y Filtros */}
       <div className="records-card">
         <div className="search-filter-bar">
           <div className="search-input-box">
             <Search className="search-icon" size={18} />
             <input
               type="text"
-              placeholder="Buscar por cliente, dirección o ID..."
+              placeholder="Buscar por cliente, dirección, plato o ID..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
@@ -132,24 +230,42 @@ export default function HistorialPedidos() {
 
           <div className="filter-pills">
             <button
+              type="button"
               className={`pill-button ${activeFilter === "todos" ? "active" : ""}`}
               onClick={() => setActiveFilter("todos")}
             >
               Todos
             </button>
             <button
-              className={`pill-button ${activeFilter === "entregado" ? "active" : ""}`}
-              onClick={() => setActiveFilter("entregado")}
+              type="button"
+              className={`pill-button ${activeFilter === "confirmado" ? "active" : ""}`}
+              onClick={() => setActiveFilter("confirmado")}
             >
-              Entregados
+              Confirmados
             </button>
             <button
+              type="button"
               className={`pill-button ${activeFilter === "pendiente" ? "active" : ""}`}
               onClick={() => setActiveFilter("pendiente")}
             >
               Pendientes
             </button>
             <button
+              type="button"
+              className={`pill-button ${activeFilter === "enviado" ? "active" : ""}`}
+              onClick={() => setActiveFilter("enviado")}
+            >
+              Enviados
+            </button>
+            <button
+              type="button"
+              className={`pill-button ${activeFilter === "entregado" ? "active" : ""}`}
+              onClick={() => setActiveFilter("entregado")}
+            >
+              Entregados
+            </button>
+            <button
+              type="button"
               className={`pill-button ${activeFilter === "cancelado" ? "active" : ""}`}
               onClick={() => setActiveFilter("cancelado")}
             >
@@ -158,90 +274,159 @@ export default function HistorialPedidos() {
           </div>
         </div>
 
-        {/* Lista de Pedidos */}
+        {/* Lista con la tarjeta de Pedidos en Curso del Carrito */}
         <div className="pedidos-list">
           {filteredPedidos.map((pedido) => {
             const isExpanded = expandedId === pedido.id;
+            const isEnCurso = ["pendiente", "confirmado", "enviado"].includes(
+              pedido.estado
+            );
+
             return (
               <div
                 key={pedido.id}
-                className={`item-card-accordion ${isExpanded ? "expanded" : ""}`}
+                onClick={() => toggleAccordion(pedido.id)}
+                className={`${
+                  isEnCurso
+                    ? "car-order-pending-item"
+                    : "car-order-completed-item"
+                } panel-order-card ${isExpanded ? "is-expanded" : ""}`}
               >
-                <div
-                  className="item-card-header"
-                  onClick={() => toggleAccordion(pedido.id)}
-                >
-                  <div className="item-info-left">
-                    <span className="pedido-id-badge">{pedido.id}</span>
-                    <span className="pedido-direccion-compacta">
-                      <MapPin size={16} className="icon-map" />
-                      {pedido.direccion}
-                    </span>
-                  </div>
+                {/* Parte superior idéntica a la tarjeta del Carrito */}
+                <div className="car-order-item-top">
+                  <span className="car-order-id">Pedido #{pedido.id}</span>
 
                   <div
-                    className="item-info-right"
+                    className="panel-order-actions"
                     onClick={(e) => e.stopPropagation()}
                   >
-                    {/* Selector interactivo de Estado */}
                     <select
-                      className={`status-select ${pedido.estado}`}
+                      className={`car-badge-pending panel-status-select status-${pedido.estado}`}
                       value={pedido.estado}
                       onChange={(e) =>
                         handleStatusChange(pedido.id, e.target.value)
                       }
                     >
-                      <option value="entregado">ENTREGADO</option>
-                      <option value="pendiente">PENDIENTE</option>
-                      <option value="cancelado">CANCELADO</option>
+                      <option value="confirmado">Confirmado</option>
+                      <option value="pendiente">Pendiente</option>
+                      <option value="enviado">Enviado</option>
+                      <option value="entregado">Entregado</option>
+                      <option value="cancelado">Cancelado</option>
                     </select>
 
-                    <span className="pedido-precio">{pedido.precio}</span>
-
                     <button
+                      type="button"
+                      aria-label="Desplegar detalles del pedido"
                       className={`btn-chevron ${isExpanded ? "rotate" : ""}`}
                       onClick={() => toggleAccordion(pedido.id)}
                     >
-                      <ChevronDown size={20} />
+                      <ChevronDown size={18} />
                     </button>
                   </div>
                 </div>
 
-                {/* Acordeón de Detalles */}
+                {/* Título del pedido igual que en el carrito */}
+                <p className="car-order-title">{pedido.titulo}</p>
+
+                {/* Barra de progreso igual que en pedidos en curso */}
+                {pedido.estado !== "cancelado" && (
+                  <div className="car-order-progress-bar">
+                    <div
+                      className="car-order-progress-fill"
+                      style={{ width: getProgressWidth(pedido.estado) }}
+                    ></div>
+                  </div>
+                )}
+
+                {/* Footer base igual que en el carrito */}
+                <div className="car-order-footer">
+                  <span>
+                    Tiempo est: <strong>{pedido.tiempo}</strong>
+                  </span>
+                  <span className="car-order-amount">
+                    {pedido.total.toLocaleString("es-CO")} $
+                  </span>
+                </div>
+
+                {/* Desplegable con la información detallada al hacer clic */}
                 {isExpanded && (
-                  <div className="item-card-body">
+                  <div
+                    className="panel-order-details"
+                    onClick={(e) => e.stopPropagation()}
+                  >
                     <div className="detail-divider"></div>
+
                     <div className="detail-grid">
                       <div className="detail-info-item">
-                        <span className="detail-label">Cliente:</span>
-                        <span className="detail-value">{pedido.cliente}</span>
+                        <span className="detail-label">Cliente</span>
+                        <span className="detail-value flex-align">
+                          <User size={14} /> {pedido.cliente}
+                        </span>
                       </div>
 
                       <div className="detail-info-item">
-                        <span className="detail-label">Teléfono:</span>
+                        <span className="detail-label">Teléfono</span>
                         <span className="detail-value flex-align">
                           <Phone size={14} /> {pedido.telefono}
                         </span>
                       </div>
 
                       <div className="detail-info-item">
-                        <span className="detail-label">Fecha:</span>
+                        <span className="detail-label">Estado del Pedido</span>
+                        <span className="detail-value">
+                          <strong>{ESTADO_LABELS[pedido.estado]}</strong>
+                        </span>
+                      </div>
+
+                      <div className="detail-info-item detail-span-full">
+                        <span className="detail-label">Dirección de Entrega</span>
                         <span className="detail-value flex-align">
-                          <Calendar size={14} /> {pedido.fecha}
+                          <MapPin size={14} /> {pedido.direccion}
+                        </span>
+                      </div>
+
+                      <div className="detail-info-item detail-span-full">
+                        <span className="detail-label">
+                          Método de Pago Seleccionado
+                        </span>
+                        <span className="detail-value flex-align">
+                          <Wallet size={14} /> {renderDetallePago(pedido)}
+                        </span>
+                      </div>
+
+                      <div className="detail-info-item">
+                        <span className="detail-label">Costo de Envío</span>
+                        <span className="detail-value flex-align">
+                          <Truck size={14} />{" "}
+                          {pedido.costoEnvio.toLocaleString("es-CO")} $
+                        </span>
+                      </div>
+
+                      <div className="detail-info-item">
+                        <span className="detail-label">
+                          Precio Total del Pedido
+                        </span>
+                        <span className="detail-value flex-align">
+                          <Receipt size={14} />{" "}
+                          <strong>
+                            {pedido.total.toLocaleString("es-CO")} $
+                          </strong>
                         </span>
                       </div>
                     </div>
 
-                    <div className="detail-platillos-box">
-                      <span className="detail-label">Platos del Pedido:</span>
-                      <div className="platillos-tags">
-                        {pedido.platillos.map((item, idx) => (
-                          <span key={idx} className="platillo-tag">
-                            {item}
-                          </span>
-                        ))}
+                    {pedido.platillos?.length > 0 && (
+                      <div className="detail-platillos-box">
+                        <span className="detail-label">Platos incluidos:</span>
+                        <div className="platillos-tags">
+                          {pedido.platillos.map((item, idx) => (
+                            <span key={idx} className="platillo-tag">
+                              {item}
+                            </span>
+                          ))}
+                        </div>
                       </div>
-                    </div>
+                    )}
                   </div>
                 )}
               </div>

@@ -1,8 +1,8 @@
 ## Developer Commands
 
 - `npm run dev` — starts Vite dev server
-- `npm run build` — produces production build (passes)
-- `npm run lint` — runs ESLint (`eslint .`); **baseline of unused-vars / react-hooks errors** (do not worsen the count; currently ~9–10 `no-unused-vars` and some `react-hooks/set-state-in-effect`)
+- `npm run build` — produces production build
+- `npm run lint` — runs ESLint (`eslint .`) (note: current codebase has baseline lint errors in `src/` such as `react-hooks/set-state-in-effect` and `no-unused-vars`; do not introduce new ones)
 - `npm run preview` — locally preview the production build
 - No tests or typecheck configured. No `.env` required.
 
@@ -34,9 +34,3 @@
 
 - **Login and SignUp** use literal paths like `/src/assets/...` / `/src/assets/img/logo.png` (no `import`). Vite does **not** hash these → **404 in production** outside of dev. Prefer proper `import` or files under `public/`.
 - `index.html` references `/favicon.svg` (missing) and loads Roboto via Google Fonts (requires network at runtime).
-
-## Linting
-
-- ESLint flat config (`eslint.config.js`) covers `**/*.{js,jsx}`, ignoring only `dist`.
-- Includes `react-hooks` (strict) + `react-refresh`.
-- Do not introduce new lint errors beyond the current baseline.

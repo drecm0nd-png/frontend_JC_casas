@@ -91,7 +91,7 @@ export default function Sidebar() {
           <NavLink
             to="/login"
             className={({ isActive }) =>
-              `sidebar-link sidebar-compact-link ${
+              `sidebar-link sidebar-compact-link sidebar-login-link ${
                 isActive || isAuthRoute ? "active" : ""
               }`
             }

@@ -58,7 +58,7 @@ export default function Menu() {
       <div className="menu-main-content">
 
         {/* Banner Destacado del Almuerzo */}
-        <section className="hero-dish-card">
+        <section id="almuerzo" className="hero-dish-card">
           <div className="hero-overlay">
             <div className="hero-info">
               <span className="hero-badge">Plato Principal</span>
@@ -120,7 +120,7 @@ export default function Menu() {
         </section>
 
         {/* ADICIONALES */}
-        <section className="extra-section">
+        <section id="adicionales" className="extra-section">
           <h2 className="section-title">Adicionales: Sopas &amp; Ensaladas</h2>
           <div className="cards-grid-3">
             <div className="extra-card">
@@ -165,7 +165,7 @@ export default function Menu() {
           </div>
         </section>
 
-        <BebidasSection onSelectBebida={handleAbrirModal} />
+        <BebidasSection id="bebidas" onSelectBebida={handleAbrirModal} />
 
       </div>
 
