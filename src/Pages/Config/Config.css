@@ -1,0 +1,207 @@
+/* Config.css */
+@keyframes cfgScreenFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cfgGearRotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.config-page-container {
+  --cfg-bg: #f8f2e8;
+  --cfg-surface: #fbf7f0;
+  --cfg-tile-bg: #f3e8d8;
+  --cfg-tile-hi-bg: linear-gradient(135deg, #faf3e8 0%, #efe2ce 100%);
+  --cfg-border: #dec8a8;
+  --cfg-tile-border: #d9be99;
+  --cfg-accent: #8c5229;
+  --cfg-accent-hover: #6e3e1d;
+  --cfg-badge-bg: #ead6b9;
+  --cfg-badge-border: #c9a374;
+  --cfg-ink: #2b190d;
+  --cfg-muted: #6e533c;
+  --cfg-btn-bg: #8c5229;
+  --cfg-btn-hover: #6e3e1d;
+  --cfg-btn-text: #fbf7f0;
+  --cfg-input-bg: #e8d5b9;
+  --cfg-input-border: #cfa97a;
+  --cfg-switch-off: #d8c2a5;
+  --cfg-switch-knob: #fbf7f0;
+  --cfg-switch-on: #8c5229;
+  --cfg-switch-knob-on: #fbf7f0;
+
+  width: 100%;
+  min-height: calc(100dvh - 8rem);
+  background-color: var(--cfg-bg);
+  color: var(--cfg-ink);
+  font-family: var(--font-family-base, system-ui, sans-serif);
+  box-sizing: border-box;
+  overflow-x: clip;
+}
+
+:root[data-theme="dark"] .config-page-container,
+[data-theme="dark"] .config-page-container,
+:root.dark-mode .config-page-container,
+body.dark-mode .config-page-container,
+.dark .config-page-container,
+.dark-theme .config-page-container,
+.theme-dark .config-page-container,
+.dark-mode .config-page-container,
+.config-page-container.dark-mode {
+  --cfg-bg: #26160d;
+  --cfg-surface: #352014;
+  --cfg-tile-bg: #452a1a;
+  --cfg-tile-hi-bg: linear-gradient(135deg, #523320 0%, #3d2517 100%);
+  --cfg-border: #6e462b;
+  --cfg-tile-border: #754b2e;
+  --cfg-accent: #e5be8e;
+  --cfg-accent-hover: #f2d4ae;
+  --cfg-badge-bg: #543521;
+  --cfg-badge-border: #8e5c39;
+  --cfg-ink: #f7ebd9;
+  --cfg-muted: #d6b892;
+  --cfg-btn-bg: #e5be8e;
+  --cfg-btn-hover: #d3a672;
+  --cfg-btn-text: #2b190d;
+  --cfg-input-bg: #e8d5b9;
+  --cfg-input-border: #b68c5e;
+  --cfg-switch-off: #5a3822;
+  --cfg-switch-knob: #e8d5b9;
+  --cfg-switch-on: #e5be8e;
+  --cfg-switch-knob-on: #2b190d;
+}
+
+.config-page-container.font-small {
+  font-size: 0.9rem;
+}
+
+.config-page-container.font-normal {
+  font-size: 1rem;
+}
+
+.config-page-container.font-large {
+  font-size: 1.12rem;
+}
+
+.config-inner-wrapper {
+  width: 100%;
+  max-width: 100%;
+  padding: var(--page-padding, 1.5rem 2rem);
+  box-sizing: border-box;
+}
+
+.config-header-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding-bottom: 0.85rem;
+  margin-bottom: 1.2rem;
+  border-bottom: 1.5px solid var(--cfg-border);
+  animation: cfgScreenFadeUp 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.config-subtitle {
+  display: block;
+  font-size: var(--font-size-caption, 0.72rem);
+  font-weight: var(--font-weight-bold, 700);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--cfg-accent);
+}
+
+.config-title {
+  margin: 0.2rem 0 0.25rem;
+  font-size: var(--font-size-section-title, 1.85rem);
+  font-weight: var(--font-weight-bold, 700);
+  line-height: var(--line-height-tight, 1.2);
+  color: var(--cfg-ink);
+}
+
+.config-description {
+  margin: 0;
+  font-size: var(--font-size-small, 0.85rem);
+  color: var(--cfg-muted);
+}
+
+.config-header-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 10px;
+  background-color: var(--cfg-badge-bg);
+  color: var(--cfg-accent);
+  border: 1px solid var(--cfg-badge-border);
+  font-size: var(--font-size-small, 0.82rem);
+  font-weight: var(--font-weight-bold, 700);
+}
+
+.config-gear-spin {
+  animation: cfgGearRotate 10s linear infinite;
+}
+
+.config-main-grid-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.2rem;
+  align-items: start;
+}
+
+.config-main-grid-two > *:nth-child(1) {
+  animation: cfgScreenFadeUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
+}
+
+.config-main-grid-two > *:nth-child(2) {
+  animation: cfgScreenFadeUp 0.44s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+
+.config-toast {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 200;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1rem;
+  border-radius: 12px;
+  background-color: var(--cfg-btn-bg);
+  color: var(--cfg-btn-text);
+  border: 1px solid var(--cfg-badge-border);
+  font-size: 0.85rem;
+  font-weight: 700;
+  box-shadow: 0 10px 24px rgba(43, 25, 13, 0.22);
+  animation: cfgScreenFadeUp 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .config-header-section,
+  .config-main-grid-two > *,
+  .config-toast,
+  .config-gear-spin {
+    animation: none;
+  }
+}
+
+@media (max-width: 960px) {
+  .config-main-grid-two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .config-inner-wrapper {
+    padding: 1rem 0.9rem 1.75rem;
+  }
+}

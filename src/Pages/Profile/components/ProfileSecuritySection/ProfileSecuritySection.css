@@ -1,0 +1,104 @@
+/* src/Pages/Profile/components/ProfileSecuritySection/ProfileSecuritySection.css */
+.cfg-security-section {
+  --ps-card-bg: #fbf7f0;
+  --ps-card-border: #dec8a8;
+  --ps-tile-bg: #f3e8d8;
+  --ps-tile-border: #d9be99;
+  --ps-tile-hi-bg: linear-gradient(135deg, #faf3e8 0%, #efe2ce 100%);
+  --ps-tile-hi-border: #cfa97a;
+  --ps-accent: #8c5229;
+  --ps-accent-hover: #6e3e1d;
+  --ps-ink: #2b190d;
+  --ps-muted: #6e533c;
+}
+
+:root[data-theme="dark"] .cfg-security-section,
+.dark .cfg-security-section,
+.dark-theme .cfg-security-section,
+.theme-dark .cfg-security-section {
+  --ps-card-bg: #352014;
+  --ps-card-border: #6e462b;
+  --ps-tile-bg: #452a1a;
+  --ps-tile-border: #754b2e;
+  --ps-tile-hi-bg: linear-gradient(135deg, #523320 0%, #3d2517 100%);
+  --ps-tile-hi-border: #8a5937;
+  --ps-accent: #e5be8e;
+  --ps-accent-hover: #f0cfa4;
+  --ps-ink: #f7ebd9;
+  --ps-muted: #d6b892;
+}
+
+.cfg-security-section .cfg-security-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--component-gap, 1.5rem);
+  width: 100%;
+}
+
+.cfg-sec-card {
+  background-color: var(--ps-card-bg);
+  border-color: var(--ps-card-border);
+}
+
+.cfg-sec-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  width: 100%;
+}
+
+.cfg-sec-tile {
+  padding: 0.95rem 1.15rem;
+  border-radius: 14px;
+  background-color: var(--ps-tile-bg);
+  border: 1px solid var(--ps-tile-border);
+  border-left: 4px solid var(--ps-accent);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.cfg-sec-tile:hover {
+  border-color: var(--ps-accent);
+  transform: translateY(-1px);
+}
+
+.cfg-sec-tile.is-highlight {
+  background: var(--ps-tile-hi-bg);
+  border-color: var(--ps-tile-hi-border);
+  border-left-color: var(--ps-accent-hover);
+}
+
+.cfg-sec-tile .cfg-row {
+  padding: 0;
+  border-bottom: none;
+}
+
+.cfg-security-section .cfg-danger-box {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1.05rem 1.25rem;
+  border-radius: 14px;
+  border: 1px solid var(--ps-tile-hi-border);
+  border-left: 4px solid var(--ps-accent-hover);
+  background: var(--ps-tile-hi-bg);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.cfg-security-section .cfg-danger-box:hover {
+  transform: translateY(-1px);
+  border-color: var(--ps-accent);
+}
+
+.cfg-security-section .is-danger-text {
+  color: var(--ps-ink);
+  font-weight: var(--font-weight-bold, 700);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cfg-sec-tile,
+  .cfg-security-section .cfg-danger-box {
+    transition: none;
+  }
+}

@@ -1,0 +1,143 @@
+/* components/AdminPanelCard/AdminPanelCard.css */
+.admin-card {
+  background-color: var(--cfg-surface);
+  border-color: var(--cfg-border);
+}
+
+.master-admin-switch {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.95rem 1.15rem;
+  margin-top: 0.75rem;
+  background: var(--cfg-tile-hi-bg);
+  border: 1px solid var(--cfg-badge-border);
+  border-left: 4px solid var(--cfg-accent-hover);
+  border-radius: 14px;
+}
+
+.config-dev-wrapper {
+  position: relative;
+  margin-top: 0.95rem;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.config-dev-wrapper .config-options-list {
+  transition:
+    filter 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.06s,
+    opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.06s;
+}
+
+.config-dev-wrapper.locked .config-options-list {
+  filter: blur(3px);
+  opacity: 0.5;
+  pointer-events: none;
+  user-select: none;
+}
+
+.config-dev-wrapper.unlocked .config-options-list {
+  filter: blur(0);
+  opacity: 1;
+}
+
+.config-lock-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: rgba(53, 32, 20, 0.84);
+  backdrop-filter: blur(4px);
+  color: #f7ebd9;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 1.5rem;
+  gap: 0.75rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  opacity: 1;
+  visibility: visible;
+  transform: scale(1) translateY(0);
+  transition:
+    opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    backdrop-filter 0.35s ease,
+    visibility 0s linear 0s;
+}
+
+.config-lock-overlay.is-dismissed {
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(1.03) translateY(-10px);
+  backdrop-filter: blur(0);
+  pointer-events: none;
+  transition:
+    opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    backdrop-filter 0.35s ease,
+    visibility 0s linear 0.38s;
+}
+
+.config-lock-icon-wrap {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: var(--cfg-badge-bg);
+  border: 1.5px solid var(--cfg-badge-border);
+  color: var(--cfg-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+}
+
+.config-lock-overlay.is-dismissed .config-lock-icon-wrap {
+  transform: scale(0.78) translateY(-6px);
+  opacity: 0;
+}
+
+.config-mb-md {
+  margin-bottom: 0.5rem;
+}
+
+.system-info-box {
+  width: 100%;
+  background-color: var(--cfg-surface);
+  border: 1px solid var(--cfg-badge-border);
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  box-sizing: border-box;
+}
+
+.system-info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.85rem;
+  color: var(--cfg-muted);
+}
+
+.system-info-row strong {
+  color: var(--cfg-ink);
+  text-align: right;
+}
+
+.status-connected {
+  color: var(--cfg-accent) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .config-dev-wrapper .config-options-list,
+  .config-lock-overlay,
+  .config-lock-icon-wrap {
+    transition: none;
+  }
+}
