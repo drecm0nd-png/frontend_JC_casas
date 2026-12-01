@@ -8,6 +8,7 @@ import {
   FaPhone,
 } from "react-icons/fa";
 import { FaBowlRice, FaCarrot, FaDrumstickBite, FaPlus } from "react-icons/fa6";
+import { useAuth } from "../../Hooks/UseAuth.js";
 import LandingButton from "../../Components/Landing/Button/LandingButton.jsx";
 import WelcomeNotice from "../../Components/Landing/WelcomeNotice/WelcomeNotice.jsx";
 import { scrollToSection } from "../../Utils/ScrollToSection.js";
@@ -117,6 +118,7 @@ function VideoRestaurante() {
 }
 
 function Home() {
+  const { isAuthenticated } = useAuth();
   const landingRef = useRef(null);
   const [preguntaAbierta, setPreguntaAbierta] = useState(0);
   const [mostrarVolverArriba, setMostrarVolverArriba] = useState(false);
@@ -172,7 +174,7 @@ function Home() {
 
   return (
     <div className="lp" ref={landingRef}>
-      <WelcomeNotice />
+      {!isAuthenticated && <WelcomeNotice />}
       <a href="#contenido" className="lp-saltar">
         Saltar al contenido
       </a>
