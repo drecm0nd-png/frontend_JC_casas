@@ -8,13 +8,17 @@ export function AuthProvider({ children }) {
     setUser(userData);
   }
 
+  function register(userData) {
+    setUser(userData);
+  }
+
   function logout() {
     setUser(null);
   }
 
   return (
     <AuthContext.Provider
-      value={{ user, isAuthenticated: Boolean(user), login, logout }}
+      value={{ user, isAuthenticated: Boolean(user), login, register, logout }}
     >
       {children}
     </AuthContext.Provider>

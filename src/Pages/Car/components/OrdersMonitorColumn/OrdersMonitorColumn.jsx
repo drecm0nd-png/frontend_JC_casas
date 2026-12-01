@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { FaRotate, FaClock, FaCheck, FaTruck } from "react-icons/fa6";
 import SectionCard from "../../../../Components/SectionCard/SectionCard";
 import "./OrdersMonitorColumn.css";
@@ -19,6 +19,14 @@ const ESTADO_TIEMPO = {
 
 export default function OrdersMonitorColumn({ pedidosPendientes, pedidosHistorial }) {
   const [openPedido, setOpenPedido] = useState(null);
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setOpenPedido(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [openPedido]);
 
   const getProgressWidth = (estado) => {
     switch (estado) {
@@ -58,19 +66,21 @@ export default function OrdersMonitorColumn({ pedidosPendientes, pedidosHistoria
     return (
       <div className="order-detail-modal" onClick={(e) => e.stopPropagation()}>
         <div className="order-detail-card">
-          <button type="button" className="order-detail-close" onClick={() => setOpenPedido(null)}>&times;</button>
           <div className="order-detail-header">
-            <span className="order-detail-id">Pedido #{ped.id}</span>
-            <span className={`order-detail-badge status-${ped.estado}`}>{ped.estado}</span>
+            <div className="order-detail-header-left">
+              <span className="order-detail-id">Pedido #{ped.id}</span>
+              <span className={`order-detail-badge status-${ped.estado}`}>{ped.estado}</span>
+            </div>
+            <button type="button" className="order-detail-close" onClick={() => setOpenPedido(null)}>&times;</button>
           </div>
-          <p className="order-detail-title">{ped.titulo}</p>
-          <div className="order-detail-status">
+          <div className="order-detail-status status-top">
             <span className="order-detail-status-icon">{pasoActual.icon}</span>
             <div>
               <span className="order-detail-status-title">{pasoActual.label}</span>
               <span className="order-detail-status-sub">{ESTADO_TIEMPO[ped.estado] || ""}</span>
             </div>
           </div>
+          <p className="order-detail-title">{ped.titulo}</p>
           <div className="order-detail-progress">
             <div className="order-detail-progress-track">
               <div className="order-detail-progress-fill" style={{ width: getProgressWidth(ped.estado) }} />

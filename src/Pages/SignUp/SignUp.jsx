@@ -1,9 +1,11 @@
 import React, { useState } from "react";
 import "./SignUp.css";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../Hooks/UseAuth.js";
 
 function SignUp() {
   const navigate = useNavigate();
+  const { register } = useAuth();
 
   const [aceptado, setAceptado] = useState(false);
   const [mostrarModal, setMostrarModal] = useState(false);
@@ -11,6 +13,12 @@ function SignUp() {
   const handleAceptarTerminos = () => {
     setAceptado(true);
     setMostrarModal(false);
+  };
+
+  // Acceso directo simulado para el botón de Google en registro
+  const handleGoogleRegister = () => {
+    register({ name: "Usuario Google", email: "usuario.google@ejemplo.com" });
+    navigate("/", { replace: true });
   };
 
   return (
@@ -129,6 +137,25 @@ function SignUp() {
 
               <button type="submit" className="btn-submit" disabled={!aceptado}>
                 Registrarse
+              </button>
+
+              <div className="divider-container">
+                <div className="divider-line" />
+                <span className="divider-text">O continúa con</span>
+                <div className="divider-line" />
+              </div>
+
+              <button
+                type="button"
+                className="btn-google"
+                onClick={handleGoogleRegister}
+              >
+                <img
+                  className="field-icon"
+                  src="/src/assets/icons/Icon (1).png"
+                  alt="Google"
+                />
+                <span>Continuar con Google</span>
               </button>
             </form>
           </div>

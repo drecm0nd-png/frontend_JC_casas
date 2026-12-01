@@ -8,12 +8,7 @@ import Impresion from "./ComponentPanel/Impresion/Impresion.jsx";
 
 import "./Panel.css";
 
-const PANEL_TABS = [
-  { id: "inventario", label: "Inventario", icon: <FaClipboardList size={18} /> },
-  { id: "pedidos", label: "Pedidos", icon: <FaChartPie size={18} /> },
-  { id: "permisos", label: "Permisos", icon: <FaUserShield size={18} /> },
-  { id: "impresion", label: "Impresión", icon: <FaPrint size={18} /> }
-];
+
 
 export default function Panel() {
   const [searchParams] = useSearchParams();
@@ -44,20 +39,7 @@ export default function Panel() {
         </div>
 
         {/* Barra de pestañas para cambiar de vista */}
-        <div className="panel-tabs">
-          {PANEL_TABS.map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              className={`panel-tab ${activeTab === tab.id ? "panel-tab--active" : ""}`}
-              onClick={() => goToTab(tab.id)}
-              aria-pressed={activeTab === tab.id}
-            >
-              <span className="panel-tab-icon">{tab.icon}</span>
-              <span className="panel-tab-label">{tab.label}</span>
-            </button>
-          ))}
-        </div>
+     
 
         {/* Tarjeta contenedora de la pestaña activa */}
         <section className="panel-content-box">

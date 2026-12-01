@@ -9,6 +9,7 @@ import {
 } from "react-icons/fa";
 import { FaBowlRice, FaCarrot, FaDrumstickBite, FaPlus } from "react-icons/fa6";
 import LandingButton from "../../Components/Landing/Button/LandingButton.jsx";
+import WelcomeNotice from "../../Components/Landing/WelcomeNotice/WelcomeNotice.jsx";
 import { scrollToSection } from "../../Utils/ScrollToSection.js";
 import mapa from "../../assets/landing/img/ubicacion.jpg";
 import videoRestaurante from "../../assets/landing/video/restaurante.mp4";
@@ -171,6 +172,7 @@ function Home() {
 
   return (
     <div className="lp" ref={landingRef}>
+      <WelcomeNotice />
       <a href="#contenido" className="lp-saltar">
         Saltar al contenido
       </a>

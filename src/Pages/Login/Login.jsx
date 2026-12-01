@@ -14,6 +14,7 @@ function Login() {
   const [email, setEmail] = useState("");
   const [contrasena, setContrasena] = useState("");
   const [mostrarContrasena, setMostrarContrasena] = useState(false);
+  const [shakeBtn, setShakeBtn] = useState(false);
 
   // Estado para la modal
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -34,10 +35,12 @@ function Login() {
       const userName = email.split("@")[0];
       const name = userName.trim() || "Usuario de demostración";
 
+      setShakeBtn(false);
       login({ name, email: email.trim() });
       navigate(destination, { replace: true });
     } else {
-      alert("Por favor, ingresa un correo y una contraseña.");
+      setShakeBtn(true);
+      setTimeout(() => setShakeBtn(false), 500);
     }
   };
 
@@ -166,7 +169,10 @@ function Login() {
                 </button>
               </div>
 
-              <Button type="submit" className="btn-submit">
+              <Button
+                type="submit"
+                className={`btn-submit ${shakeBtn ? "btn-shake" : ""}`}
+              >
                 Ingresar
               </Button>
             </form>
