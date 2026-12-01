@@ -10,7 +10,8 @@ import {
   User,
   Wallet,
   Truck,
-  Receipt
+  Receipt,
+  List
 } from "lucide-react";
 import "../../../Car/components/OrdersMonitorColumn/OrdersMonitorColumn.css";
 import "./Pedidos.css";
@@ -231,45 +232,57 @@ export default function HistorialPedidos() {
           <div className="filter-pills">
             <button
               type="button"
-              className={`pill-button ${activeFilter === "todos" ? "active" : ""}`}
+              className={`pill-button filter-pill--todos ${activeFilter === "todos" ? "active" : ""}`}
               onClick={() => setActiveFilter("todos")}
+              aria-label="Todos"
             >
-              Todos
+              <List size={16} className="filter-pill-icon" />
+              <span className="filter-pill-text">Todos</span>
             </button>
             <button
               type="button"
-              className={`pill-button ${activeFilter === "confirmado" ? "active" : ""}`}
+              className={`pill-button filter-pill--confirmado ${activeFilter === "confirmado" ? "active" : ""}`}
               onClick={() => setActiveFilter("confirmado")}
+              aria-label="Confirmados"
             >
-              Confirmados
+              <CheckCircle2 size={16} className="filter-pill-icon" />
+              <span className="filter-pill-text">Confirmados</span>
             </button>
             <button
               type="button"
-              className={`pill-button ${activeFilter === "pendiente" ? "active" : ""}`}
+              className={`pill-button filter-pill--pendiente ${activeFilter === "pendiente" ? "active" : ""}`}
               onClick={() => setActiveFilter("pendiente")}
+              aria-label="Pendientes"
             >
-              Pendientes
+              <Clock size={16} className="filter-pill-icon" />
+              <span className="filter-pill-text">Pendientes</span>
             </button>
             <button
               type="button"
-              className={`pill-button ${activeFilter === "enviado" ? "active" : ""}`}
+              className={`pill-button filter-pill--enviado ${activeFilter === "enviado" ? "active" : ""}`}
               onClick={() => setActiveFilter("enviado")}
+              aria-label="Enviados"
             >
-              Enviados
+              <Truck size={16} className="filter-pill-icon" />
+              <span className="filter-pill-text">Enviados</span>
             </button>
             <button
               type="button"
-              className={`pill-button ${activeFilter === "entregado" ? "active" : ""}`}
+              className={`pill-button filter-pill--entregado ${activeFilter === "entregado" ? "active" : ""}`}
               onClick={() => setActiveFilter("entregado")}
+              aria-label="Entregados"
             >
-              Entregados
+              <CheckCircle2 size={16} className="filter-pill-icon" />
+              <span className="filter-pill-text">Entregados</span>
             </button>
             <button
               type="button"
-              className={`pill-button ${activeFilter === "cancelado" ? "active" : ""}`}
+              className={`pill-button filter-pill--cancelado ${activeFilter === "cancelado" ? "active" : ""}`}
               onClick={() => setActiveFilter("cancelado")}
+              aria-label="Cancelados"
             >
-              Cancelados
+              <XCircle size={16} className="filter-pill-icon" />
+              <span className="filter-pill-text">Cancelados</span>
             </button>
           </div>
         </div>
@@ -300,19 +313,31 @@ export default function HistorialPedidos() {
                     className="panel-order-actions"
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <select
-                      className={`car-badge-pending panel-status-select status-${pedido.estado}`}
-                      value={pedido.estado}
-                      onChange={(e) =>
-                        handleStatusChange(pedido.id, e.target.value)
-                      }
-                    >
-                      <option value="confirmado">Confirmado</option>
-                      <option value="pendiente">Pendiente</option>
-                      <option value="enviado">Enviado</option>
-                      <option value="entregado">Entregado</option>
-                      <option value="cancelado">Cancelado</option>
-                    </select>
+                    <div className="panel-status-chips">
+                      {["confirmado", "pendiente", "enviado", "entregado", "cancelado"].map(
+                        (estado) => {
+                          const isActive = pedido.estado === estado;
+                          const label = ESTADO_LABELS[estado];
+                          return (
+                            <button
+                              key={estado}
+                              type="button"
+                              className={`panel-status-chip ${
+                                isActive ? "panel-status-chip--active" : ""
+                              } status-${estado}`}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleStatusChange(pedido.id, estado);
+                              }}
+                              aria-label={label}
+                              aria-pressed={isActive}
+                            >
+                              {label}
+                            </button>
+                          );
+                        }
+                      )}
+                    </div>
 
                     <button
                       type="button"
