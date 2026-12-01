@@ -161,18 +161,33 @@
   font-weight: 700;
   background: var(--color-header, #4a2511);
   color: #ffffff;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  /* Sin cambio de color en hover - se mantiene igual */
 }
 
 .sidebar-locked-btn:hover,
 .sidebar-locked-btn:focus {
-  background: var(--hdr-subnav-bg, #6b381b);
+  background: var(--color-header, #4a2511);
   color: #ffffff;
+  /* Solo un leve efecto visual sin cambio de color */
+  box-shadow: 0 2px 8px rgba(74, 37, 17, 0.2);
+  transform: translateY(-1px);
 }
 
 .sidebar-compact-link {
   display: none;
 }
+
+/* Login links (locked box button + compact link) - sin cambio de color en hover */
+.sidebar-login-link:hover,
+.sidebar-login-link:focus {
+  background-color: inherit !important;
+  color: inherit !important;
+  border-color: inherit !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+/* Para el botón principal del locked box, ya está manejado arriba con .sidebar-locked-btn */
 
 [data-theme="dark"] .sidebar-locked-box,
 .dark-mode .sidebar-locked-box {
@@ -195,8 +210,11 @@
 .dark-mode .sidebar-locked-btn:hover,
 [data-theme="dark"] .sidebar-locked-btn:focus,
 .dark-mode .sidebar-locked-btn:focus {
-  background: #f7ebd7;
+  background: #eadbc3;
   color: #1f1108;
+  /* Solo un leve efecto visual sin cambio de color */
+  box-shadow: 0 2px 8px rgba(30, 17, 8, 0.2);
+  transform: translateY(-1px);
 }
 
 /* ==========================================================================

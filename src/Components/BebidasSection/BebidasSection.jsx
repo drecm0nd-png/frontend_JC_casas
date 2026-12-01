@@ -26,9 +26,9 @@ const BEBIDAS_DEFAULT = [
   }
 ];
 
-export default function BebidasSection({ bebidas = BEBIDAS_DEFAULT, onSelectBebida }) {
+export default function BebidasSection({ bebidas = BEBIDAS_DEFAULT, onSelectBebida, id }) {
   return (
-    <section className="extra-section">
+    <section id={id} className="extra-section">
       <h2 className="section-title">Bebidas</h2>
       
       <div className="cards-grid-3">

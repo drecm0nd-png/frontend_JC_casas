@@ -175,3 +175,229 @@
   text-align: center;
   margin: 1.2rem 0;
 }
+
+/* Modal de detalle paso a paso (estilo Temu) */
+.order-detail-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  padding: 1rem;
+}
+
+.order-detail-modal {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 51;
+  padding: 1rem;
+}
+
+.order-detail-card {
+  width: 100%;
+  max-width: 640px;
+  background: var(--color-card, #f8f1e5);
+  border: 1px solid var(--color-stroke, #e4cfb2);
+  border-radius: 16px;
+  padding: 1.6rem 1.75rem;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+  box-sizing: border-box;
+  animation: orderModalSlide 0.25s ease-out;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.order-detail-close {
+  position: absolute;
+  top: 0.85rem;
+  right: 1rem;
+  border: none;
+  background: transparent;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--color-text-muted, #666666);
+  cursor: pointer;
+  padding: 0;
+}
+
+.order-detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.order-detail-id {
+  font-weight: 800;
+  color: var(--color-text, #2b2b2b);
+  font-size: 0.95rem;
+}
+
+.order-detail-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.2rem 0.6rem;
+  border-radius: 9999px;
+  background: rgba(189, 115, 47, 0.12);
+  color: var(--color-primary, #bd732f);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.order-detail-badge.status-pendiente { background: #fef3c7; color: #b45309; }
+.order-detail-badge.status-confirmado { background: #dbeafe; color: #1d4ed8; }
+.order-detail-badge.status-enviado { background: #ede9fe; color: #6d28d9; }
+.order-detail-badge.status-entregado { background: #dcfce7; color: #15803d; }
+.order-detail-badge.status-cancelado { background: #fee2e2; color: #b91c1c; }
+
+.order-detail-title {
+  margin: 0 0 1rem;
+  font-size: 1rem;
+  color: var(--color-text-muted, #666666);
+  font-weight: 600;
+}
+
+.order-detail-status {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.order-detail-status-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #fff7ec;
+  border: 1px solid #fde6ca;
+  color: #92400e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.order-detail-status-title {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--color-text, #2b2b2b);
+}
+
+.order-detail-status-sub {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--color-text-muted, #666666);
+  margin-top: 0.15rem;
+}
+
+.order-detail-progress {
+  margin-bottom: 1rem;
+}
+
+.order-detail-progress-track {
+  width: 100%;
+  height: 8px;
+  background: var(--car-order-progress-track, #e4cfb2);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.order-detail-progress-fill {
+  height: 100%;
+  background: var(--color-primary, #bd732f);
+  border-radius: 4px;
+  width: 65%;
+}
+
+/* Stepper paso a paso */
+.order-detail-stepper {
+  margin-bottom: 1rem;
+}
+
+.order-stepper {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.order-stepper-step {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.order-stepper-line {
+  flex: 1;
+  height: 2px;
+  background: var(--color-stroke, #e4cfb2);
+}
+
+.order-stepper-step:first-child .order-stepper-line {
+  display: none;
+}
+
+.order-stepper-dot {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid var(--color-stroke, #e4cfb2);
+  background: var(--color-card, #f8f1e5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.order-stepper-dot.completed {
+  background: #15803d;
+  border-color: #15803d;
+}
+
+.order-stepper-dot.active {
+  background: var(--color-primary, #bd732f);
+  border-color: var(--color-primary, #bd732f);
+}
+
+.order-stepper-label {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--color-text-muted, #666666);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.order-stepper-label.order-stepper-label--on {
+  color: var(--color-text, #2b2b2b);
+}
+
+.order-detail-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px dashed var(--color-stroke, #e4cfb2);
+  padding-top: 0.8rem;
+  font-size: 0.85rem;
+  color: var(--color-text, #2b2b2b);
+}
+
+.order-detail-amount {
+  font-weight: 800;
+  color: var(--color-primary, #bd732f);
+}
+
+@keyframes orderModalSlide {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}

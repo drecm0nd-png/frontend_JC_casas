@@ -82,48 +82,48 @@
   --footer-beige-border: #e4cfb2;
 
   /* ==========================================================
-     VARIABLES DEL HEADER (TEMA CLARO: CAFÉ Y LETRAS BLANCAS)
+     VARIABLES DEL HEADER (TEMA CLARO: BEIGE SUAVE Y TEXTO OSCURO - ESTILO HEADER_SCROLL)
      ========================================================== */
-  --hdr-main-bg: #4a2511;
-  --hdr-main-shadow: rgba(35, 16, 6, 0.35);
-  --hdr-subnav-bg: #6b381b;
-  --hdr-subnav-border: rgba(255, 255, 255, 0.16);
-  --hdr-text: #ffffff;
-  --hdr-text-muted: rgba(255, 255, 255, 0.88);
-  --hdr-hover: #f3d5b5;
-  --hdr-active: #ffe8cc;
-  --hdr-danger: #ffb8b8;
-  --hdr-danger-hover: #ffd6d6;
-  --hdr-btn-bg: rgba(255, 255, 255, 0.12);
-  --hdr-btn-border: rgba(255, 255, 255, 0.8);
-  --hdr-btn-hover-bg: #ffffff;
-  --hdr-btn-hover-text: #4a2511;
-  --hdr-icon-hover-bg: rgba(255, 255, 255, 0.14);
-  --hdr-icon-hover-border: rgba(255, 255, 255, 0.3);
-  --hdr-mobile-bg: #4a2511;
-  --hdr-mobile-head-bg: #361a0b;
-  --hdr-mobile-border: rgba(255, 255, 255, 0.16);
-  --hdr-mobile-item-bg: rgba(255, 255, 255, 0.08);
-  --hdr-mobile-item-hover-bg: rgba(255, 255, 255, 0.16);
-  --hdr-mobile-cta-bg: #7c4220;
-  --hdr-mobile-cta-hover: #934e27;
+  --hdr-main-bg: #f8f1e5;
+  --hdr-main-shadow: rgba(189, 115, 47, 0.12);
+  --hdr-subnav-bg: #fdfbf7;
+  --hdr-subnav-border: #ebdcc5;
+  --hdr-text: #2b2b2b;
+  --hdr-text-muted: #78350f;
+  --hdr-hover: #bd732f;
+  --hdr-active: #bd732f;
+  --hdr-danger: #ef4444;
+  --hdr-danger-hover: #dc2626;
+  --hdr-btn-bg: #ffffff;
+  --hdr-btn-border: #bd732f;
+  --hdr-btn-hover-bg: #bd732f;
+  --hdr-btn-hover-text: #ffffff;
+  --hdr-icon-hover-bg: #ffffff;
+  --hdr-icon-hover-border: #ebdcc5;
+  --hdr-mobile-bg: #ffffff;
+  --hdr-mobile-head-bg: #f8f1e5;
+  --hdr-mobile-border: #ebdcc5;
+  --hdr-mobile-item-bg: #ffffff;
+  --hdr-mobile-item-hover-bg: rgba(189, 115, 47, 0.08);
+  --hdr-mobile-cta-bg: #bd732f;
+  --hdr-mobile-cta-hover: #a76b32;
   --hdr-mobile-cta-text: #ffffff;
-  --hdr-tooltip-bg: linear-gradient(135deg, #7c4220, #592d14);
+  --hdr-tooltip-bg: linear-gradient(135deg, #bd732f, #9a5921);
   --hdr-tooltip-text: #ffffff;
-  --hdr-badge-border: #4a2511;
+  --hdr-badge-border: #ffffff;
 
-  --bg-header-main: #4a2511;
-  --bg-subnav: #6b381b;
-  --bg-mobile-nav: #4a2511;
-  --bg-mobile-header: #361a0b;
-  --text-primary: #ffffff;
-  --text-secondary: rgba(255, 255, 255, 0.88);
+  --bg-header-main: #f8f1e5;
+  --bg-subnav: #fdfbf7;
+  --bg-mobile-nav: #ffffff;
+  --bg-mobile-header: #f8f1e5;
+  --text-primary: #2b2b2b;
+  --text-secondary: #666666;
   --accent-color: #bd732f;
-  --accent-hover: #9e5d22;
-  --auth-btn-bg: rgba(255, 255, 255, 0.12);
-  --auth-btn-text: #ffffff;
-  --border-subtle: rgba(255, 255, 255, 0.16);
-  --border-main: rgba(255, 255, 255, 0.25);
+  --accent-hover: #a76b32;
+  --auth-btn-bg: #ffffff;
+  --auth-btn-text: #bd732f;
+  --border-subtle: #ebdcc5;
+  --border-main: #e4cfb2;
 
   /* ==========================================================
      VARIABLES DE LA SIDEBAR (TEMA CLARO: CAFÉ MÁS CERCANO AL HEADER)
