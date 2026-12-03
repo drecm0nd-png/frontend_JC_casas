@@ -20,15 +20,16 @@ export default function App() {
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
 
-  const isHome = pathname === "/" || pathname === "/inicio";
   const isAuthPage = pathname === "/login" || pathname === "/registro";
-  const isDrawerMode = isHome || isAuthPage;
 
   const [sidebarHovered, setSidebarHovered] = useState(false);
 
   useEffect(() => {
     setSidebarHovered(false);
   }, [pathname]);
+
+  const openSidebar = () => setSidebarHovered(true);
+  const closeSidebar = () => setSidebarHovered(false);
 
   useEffect(() => {
     if (!isAuthenticated && !PUBLIC_UNAUTH_ROUTES.has(pathname)) {
@@ -54,36 +55,30 @@ export default function App() {
   }, []);
 
   return (
-    <div
-      className={`app-with-sidebar${
-        isDrawerMode ? " app-with-sidebar--home-trigger" : ""
-      }${isAuthPage ? " app-with-sidebar--auth" : ""}`}
-    >
-      {isDrawerMode && (
-        <button
-          type="button"
-          className="home-sidebar-arrow-btn"
-          aria-label="Mostrar menú lateral"
-          onMouseEnter={() => setSidebarHovered(true)}
-          onFocus={() => setSidebarHovered(true)}
-          onClick={() => setSidebarHovered((prev) => !prev)}
-        >
-          &rsaquo;
-        </button>
-      )}
+    <div className={`app-with-sidebar${isAuthPage ? " app-with-sidebar--auth" : ""}`}>
+      <div
+        className="sidebar-edge-trigger"
+        onMouseEnter={openSidebar}
+        onClick={openSidebar}
+      />
+
+      <button
+        type="button"
+        className="home-sidebar-arrow-btn"
+        aria-label="Mostrar menú lateral"
+        onMouseEnter={openSidebar}
+        onFocus={openSidebar}
+        onClick={() => setSidebarHovered((prev) => !prev)}
+      >
+        &rsaquo;
+      </button>
 
       <div
-        className={`home-sidebar-drawer${
-          isDrawerMode ? (sidebarHovered ? " is-open" : " is-collapsed") : ""
-        }`}
-        onMouseLeave={() => {
-          if (isDrawerMode) setSidebarHovered(false);
-        }}
+        className={`home-sidebar-drawer${sidebarHovered ? " is-open" : " is-collapsed"}`}
+        onMouseLeave={closeSidebar}
       >
-        <Sidebar
-          isHome={isDrawerMode}
-          isDrawerOpen={isDrawerMode ? sidebarHovered : true}
-        />
+        <div className="sidebar-backdrop" onClick={closeSidebar} />
+        <Sidebar isDrawerOpen={sidebarHovered} onClose={closeSidebar} />
       </div>
 
       <main className="app-main-content">

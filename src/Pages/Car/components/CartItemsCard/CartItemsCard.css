@@ -62,30 +62,19 @@
 }
 
 .car-item-content {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+  display: grid;
+  grid-template-columns: 2fr auto;
   gap: 0.85rem;
+  align-items: start;
   width: 100%;
 }
 
 .car-item-info {
   display: flex;
-  gap: 0.85rem;
-  align-items: center;
+  flex-direction: column;
+  gap: 0.5rem;
   flex: 1;
   min-width: 0;
-}
-
-.car-item-qty {
-  font-weight: 800;
-  color: var(--color-primary);
-  background-color: var(--color-background);
-  border: 1px solid var(--color-stroke);
-  padding: 0.35rem 0.75rem;
-  border-radius: 8px;
-  font-size: 0.92rem;
-  flex-shrink: 0;
 }
 
 .car-item-details-wrapper {
@@ -103,16 +92,18 @@
 }
 
 .item-details-tags {
+  display: block;
   font-size: 0.8rem;
   color: var(--color-text-muted);
   font-weight: 500;
   line-height: 1.35;
   background: var(--color-surface);
-  padding: 0.25rem 0.55rem;
+  padding: 0.25rem 0.9rem;
   border-radius: 6px;
   border: 1px solid var(--color-stroke);
-  display: inline-block;
-  max-width: fit-content;
+  width: 100%;
+  box-sizing: border-box;
+  overflow-wrap: break-word;
 }
 
 .car-item-actions-wrapper {
@@ -128,6 +119,7 @@
   font-size: 1.05rem;
   white-space: nowrap;
   margin-right: 0.2rem;
+  flex-shrink: 0;
 }
 
 .btn-action-icon {
@@ -542,5 +534,180 @@
 
   .car-custom-grid {
     grid-template-columns: 1fr;
+  }
+
+  /* ======================== 3-ROW MOBILE ITEM LAYOUT (<= 600px) ======================== */
+  .car-item-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .car-item-content {
+    grid-template-columns: 1fr auto;
+    gap: 0.6rem;
+    align-items: start;
+    width: 100%;
+  }
+
+  .car-item-info {
+    flex-direction: column;
+    gap: 0.4rem;
+    align-items: flex-start;
+  }
+
+  .car-item-qty {
+    font-weight: 800;
+    color: var(--color-primary);
+    background-color: var(--color-background);
+    border: 1px solid var(--color-stroke);
+    padding: 0.3rem 0.65rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+  }
+
+  .car-item-details-wrapper {
+    width: 100%;
+  }
+
+  .car-item-name {
+    font-size: 1rem;
+  }
+
+  .item-details-tags {
+    width: 100%;
+    box-sizing: border-box;
+    overflow-wrap: break-word;
+  }
+
+  .car-item-actions-wrapper {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    align-items: center;
+    width: 100%;
+  }
+
+  .car-item-price {
+    font-size: 1rem;
+    white-space: nowrap;
+    margin-right: 0;
+  }
+
+  .btn-action-icon {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+  }
+
+  .btn-qty-mod {
+    width: 28px;
+    height: 28px;
+  }
+
+  .car-qty-display {
+    min-width: 18px;
+    font-size: 0.85rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .car-item-content {
+    grid-template-columns: 1fr auto;
+    gap: 0.5rem;
+    align-items: start;
+  }
+
+  .car-item-qty {
+    font-size: 0.8rem;
+    padding: 0.25rem 0.6rem;
+  }
+
+  .car-item-name {
+    font-size: 0.95rem;
+  }
+
+  .car-item-price {
+    font-size: 0.95rem;
+  }
+
+  .btn-action-icon {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+  }
+}
+
+@media (max-width: 600px) {
+  .car-custom-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .car-item-content {
+    grid-template-columns: 1fr auto;
+    gap: 0.6rem;
+    align-items: start;
+  }
+
+  .car-item-info {
+    flex-direction: column;
+    gap: 0.4rem;
+    align-items: flex-start;
+  }
+
+  .car-item-qty {
+    font-weight: 800;
+    color: var(--color-primary);
+    background-color: var(--color-background);
+    border: 1px solid var(--color-stroke);
+    padding: 0.3rem 0.65rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+  }
+
+  .car-item-details-wrapper {
+    width: 100%;
+  }
+
+  .car-item-name {
+    font-size: 1rem;
+  }
+
+  .item-details-tags {
+    width: 100%;
+    box-sizing: border-box;
+    overflow-wrap: break-word;
+  }
+
+  .car-item-actions-wrapper {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    align-items: center;
+    width: 100%;
+  }
+
+  .car-item-price {
+    font-size: 1rem;
+    white-space: nowrap;
+    margin-right: 0;
+  }
+
+  .btn-action-icon {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+  }
+
+  .btn-qty-mod {
+    width: 28px;
+    height: 28px;
+  }
+
+  .car-qty-display {
+    min-width: 18px;
+    font-size: 0.85rem;
   }
 }

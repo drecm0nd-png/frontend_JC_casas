@@ -75,14 +75,6 @@ export default function InventarioM() {
   // Estados para el Modal de Confirmación de Eliminación
   const [deletingId, setDeletingId] = useState(null);
 
-  const totalElementos = items.length;
-  const disponibles = items.filter(
-    (item) => item.disponible && item.cantidad > 0,
-  ).length;
-  const pocoStock = items.filter(
-    (item) => item.cantidad <= 5 || !item.disponible,
-  ).length;
-
   const updateCantidad = (id, delta, e) => {
     e.stopPropagation();
     setItems((prev) =>
@@ -195,31 +187,6 @@ export default function InventarioM() {
         >
           <span>+</span> Añadir nuevo elemento
         </button>
-      </div>
-
-      {/* Tarjetas de Métricas */}
-      <div className="metrics-grid">
-        <div className="metric-card">
-          <div className="metric-icon blue"><FaBowlFood aria-hidden="true" /></div>
-          <div className="metric-info">
-            <span className="metric-label">Total Componentes</span>
-            <strong className="metric-value">{totalElementos}</strong>
-          </div>
-        </div>
-        <div className="metric-card">
-          <div className="metric-icon green">✓</div>
-          <div className="metric-info">
-            <span className="metric-label">Disponibles</span>
-            <strong className="metric-value">{disponibles}</strong>
-          </div>
-        </div>
-        <div className="metric-card">
-          <div className="metric-icon orange"><FaTriangleExclamation aria-hidden="true" /></div>
-          <div className="metric-info">
-            <span className="metric-label">Poco Stock / Agotados</span>
-            <strong className="metric-value">{pocoStock}</strong>
-          </div>
-        </div>
       </div>
 
       {/* Toolbar y Filtros */}

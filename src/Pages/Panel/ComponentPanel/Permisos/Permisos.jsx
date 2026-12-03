@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FaUsers, FaCrown, FaMagnifyingGlass, FaMotorcycle, FaUser } from "react-icons/fa6";
+import { FaCrown, FaMagnifyingGlass, FaUser } from "react-icons/fa6";
 import "./Permisos.css";
 
 const USERS_DATA = [
@@ -14,7 +14,7 @@ const USERS_DATA = [
     id: "USR-002",
     nombre: "Laura Restrepo",
     email: "laura.restrepo@email.com",
-    rol: "repartidor",
+    rol: "cliente",
     estado: "Activo",
   },
   {
@@ -35,7 +35,7 @@ const USERS_DATA = [
     id: "USR-005",
     nombre: "Santiago Ramírez",
     email: "santiago.ramirez@email.com",
-    rol: "repartidor",
+    rol: "cliente",
     estado: "Activo",
   },
 ];
@@ -60,11 +60,6 @@ export default function Permisos() {
 
     return matchesSearch && matchesFilter;
   });
-
-  const totalUsuarios = usuarios.length;
-  const totalAdministradores = usuarios.filter(
-    (u) => u.rol === "administrador",
-  ).length;
 
   const handleOpenModal = (user, e) => {
     e.stopPropagation();
@@ -96,24 +91,6 @@ export default function Permisos() {
             Administra los usuarios del sistema, busca por nombre o ID y
             actualiza sus permisos y accesos.
           </p>
-        </div>
-      </div>
-
-      {/* Tarjetas de Métricas Superiores */}
-      <div className="metrics-grid">
-        <div className="metric-card">
-          <div className="metric-icon-box"><FaUsers aria-hidden="true" /></div>
-          <div>
-            <span className="metric-label">Total de Usuarios</span>
-            <h3 className="metric-value">{totalUsuarios}</h3>
-          </div>
-        </div>
-        <div className="metric-card">
-          <div className="metric-icon-box success"><FaCrown aria-hidden="true" /></div>
-          <div>
-            <span className="metric-label">Administradores</span>
-            <h3 className="metric-value">{totalAdministradores}</h3>
-          </div>
         </div>
       </div>
 
@@ -152,12 +129,6 @@ export default function Permisos() {
             Administradores
           </button>
           <button
-            className={`filter-tab-btn ${activeFilter === "repartidor" ? "active" : ""}`}
-            onClick={() => setActiveFilter("repartidor")}
-          >
-            Repartidores
-          </button>
-          <button
             className={`filter-tab-btn ${activeFilter === "cliente" ? "active" : ""}`}
             onClick={() => setActiveFilter("cliente")}
           >
@@ -185,7 +156,7 @@ export default function Permisos() {
                   >
                     <div className="item-info-left">
                       <div className="item-avatar-box">
-                        {user.rol === "administrador" ? <FaCrown aria-hidden="true" /> : user.rol === "repartidor" ? <FaMotorcycle aria-hidden="true" /> : <FaUser aria-hidden="true" />}
+                        {user.rol === "administrador" ? <FaCrown aria-hidden="true" /> : <FaUser aria-hidden="true" />}
                       </div>
                       <div>
                         <div className="item-meta-row">
@@ -308,23 +279,6 @@ export default function Permisos() {
                   <div>
                     <strong>Cliente</strong>
                     <small>Acceso estándar para compras y pedidos</small>
-                  </div>
-                </label>
-
-                <label
-                  className={`role-option-card ${tempRol === "repartidor" ? "selected" : ""}`}
-                >
-                  <input
-                    type="radio"
-                    name="rol"
-                    value="repartidor"
-                    checked={tempRol === "repartidor"}
-                    onChange={(e) => setTempRol(e.target.value)}
-                  />
-                  <span className="role-icon"><FaMotorcycle aria-hidden="true" /></span>
-                  <div>
-                    <strong>Repartidor</strong>
-                    <small>Gestión y entrega de pedidos asignados</small>
                   </div>
                 </label>
 

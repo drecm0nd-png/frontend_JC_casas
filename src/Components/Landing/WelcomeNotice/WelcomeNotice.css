@@ -168,7 +168,7 @@
 
   .lp-welcome-backdrop {
     padding: 0.75rem;
-    align-items: flex-end;
+    align-items: center;
     justify-content: center;
   }
 }

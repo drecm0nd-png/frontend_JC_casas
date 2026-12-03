@@ -235,10 +235,10 @@
 }
 
 /* ==========================================
-   Sección Agrupada de Componentes
+   Sección Agrupada de Componentes (Con tu Degradado Original)
    ========================================== */
 .horizontal-section-group-3 {
-  background: var(--color-surface, #ffffff);
+  background: linear-gradient(180deg, var(--color-background, #faf8f5) 0%, #ebd8c3 100%);
   border: 1px solid var(--color-stroke, #dfcca9);
   border-radius: 16px;
   padding: 2.5rem 2rem;
@@ -262,22 +262,6 @@
   font-weight: 800;
   color: var(--color-header, #78350f);
   margin: 0;
-}
-
-/* ==========================================
-   Sección Agrupada de Componentes (Con tu Degradado Original)
-   ========================================== */
-.horizontal-section-group-3 {
-  background: linear-gradient(180deg, var(--color-background, #faf8f5) 0%, #ebd8c3 100%);
-  border: 1px solid var(--color-stroke, #dfcca9);
-  border-radius: 16px;
-  padding: 2.5rem 2rem;
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.03);
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 2rem;
-  align-items: start;
-  box-sizing: border-box;
 }
 
 .third-column {
@@ -413,12 +397,72 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.btn-add:hover {
+  background-color: #fcd34d;
+  transform: scale(1.05);
+}
+
+.btn-add:active {
+  transform: scale(0.95);
+}
+
+/* ==========================================
+   Toast en la Esquina del Viewport Visible
+   ========================================== */
+@keyframes toastSlideInCorner {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.menu-toast-viewport {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  pointer-events: none;
+  z-index: 100000;
+}
+
+.menu-toast-pill {
+  background-color: #3a1f00;
+  color: #ffffff;
+  border: 1.5px solid #c4832a;
+  border-radius: 14px;
+  padding: 0.85rem 1.3rem;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+  max-width: min(380px, calc(100vw - 2rem));
+  text-align: left;
+  animation: toastSlideInCorner 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.menu-toast-icon {
+  color: #fde68a;
+  flex-shrink: 0;
 }
 
 /* ==========================================
    Adaptación Responsiva
    ========================================== */
 @media (max-width: 1024px) {
+  .menu-page-container {
+    padding: 1.5rem 1rem;
+  }
   .horizontal-section-group-3 {
     grid-template-columns: 1fr;
     gap: 1.25rem;
@@ -438,22 +482,52 @@
     display: grid;
     grid-template-columns: repeat(2, 1fr);
   }
+
+  .cards-grid-3 {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
-@media (max-width: 650px) {
+@media (max-width: 768px) {
   .menu-page-container {
     padding: 1rem 0.75rem;
   }
-
-  .cards-grid-vertical.is-expanded,
-  .cards-grid-3 {
-    grid-template-columns: 1fr;
-  }
-
   .hero-overlay {
     flex-direction: column;
     align-items: flex-start;
     gap: 1rem;
+  }
+  .cards-grid-vertical.is-expanded,
+  .cards-grid-3 {
+    grid-template-columns: 1fr;
+  }
+  .menu-toast-viewport {
+    bottom: 1rem;
+    right: 1rem;
+  }
+  .menu-toast-pill {
+    padding: 0.75rem 1rem;
+    font-size: 0.84rem;
+    border-radius: 12px;
+    max-width: calc(100vw - 2rem);
+  }
+}
+
+@media (max-width: 480px) {
+  .menu-page-container {
+    padding: 0.75rem 0.6rem;
+  }
+  .cards-grid-vertical.is-expanded,
+  .cards-grid-3 {
+    grid-template-columns: 1fr;
+  }
+  .hero-info h2 {
+    font-size: 1.5rem;
+  }
+  .btn-primary-action {
+    width: 100%;
+    padding: 0.85rem 1.5rem;
+    font-size: 1rem;
   }
 }
 
@@ -584,23 +658,6 @@
   background-color: var(--color-primary, #bd732f) !important;
   color: #ffffff !important;
   border: none !important;
-}
-
-/* Estilos para las mini tarjetas dentro del Modal Paso a Paso */
-/* Centrado absoluto perfecto y sin desviaciones a la derecha */
-.modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background-color: rgba(0, 0, 0, 0.55);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 2000;
-  padding: 1rem;
-  box-sizing: border-box;
 }
 
 /* Animación de aparición suave y elegante */

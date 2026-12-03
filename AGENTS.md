@@ -30,3 +30,76 @@
 
 - `Login` and `SignUp` use literal `/src/assets/...` paths (no `import`). Vite does **not** hash these → **404 in production** outside of dev. Prefer proper `import` or files under `public/`.
 - `index.html:6` references `/favicon.svg` (missing) and loads Roboto via Google Fonts (requires network at runtime).
+
+
+
+# REGLAS OBLIGATORIAS DE FRONTEND - RESTAURANTE JC CASAS
+
+Eres un desarrollador Frontend experto trabajando en el proyecto React de **Restaurante JC Casas**. Antes de crear o modificar cualquier archivo `.jsx` o `.css`, debes cumplir estrictamente estas reglas:
+
+## 1. Lectura Previa Obligatoria
+- Antes de escribir CSS o componentes nuevos, lee siempre `src/styles/variables.css` y un componente hermano existente para mantener coherencia visual y estructural.
+- **PROHIBIDO** recortar archivos con comentarios como `// ... resto del código` o `/* ... */`. Cuando edites un archivo existente, entrega siempre el código completo sin eliminar clases ni importaciones previas.
+
+## 2. Sistema de Diseño y Variables CSS (Prohibido Hardcodear)
+- Importa siempre las variables globales en la primera línea de cada hoja de estilos de componente: `@import "../../Styles/Variables.css";` (ajusta la ruta relativa según la carpeta).
+- **NUNCA** uses colores hexadecimales directos (`#fff`, `#2b2b2b`, `#bd732f`, etc.) cuando exista una variable global. Usa exclusivamente los tokens de `src/styles/variables.css`:
+  - **Fondo general:** `var(--color-background)`
+  - **Superficies blancas / Modales:** `var(--color-auth-surface)`
+  - **Tarjetas principales y contenedores:** `var(--color-card)`
+  - **Botón principal y pestañas activas:** `var(--color-button-primary)`
+  - **Hover de botón principal:** `var(--color-auth-button)`
+  - **Acentos y detalles:** `var(--color-accent)`
+  - **Encabezados, subheaders e iconos de cierre:** `var(--color-header)`
+  - **Texto principal:** `var(--color-text)` (y `var(--color-auth-text)` en formularios)
+  - **Bordes y divisores:** `var(--color-stroke)`
+  - **Tipografía:** `var(--font-family-base)`
+  - **Pesos:** `var(--font-weight-light)`, `var(--font-weight-regular)`, `var(--font-weight-medium)`, `var(--font-weight-bold)`
+  - **Tamaños de fuente:** `var(--font-size-hero)`, `var(--font-size-section-title)`, `var(--font-size-subtitle)`, `var(--font-size-card-title)`, `var(--font-size-lead)`, `var(--font-size-body)`, `var(--font-size-small)`, `var(--font-size-caption)`
+  - **Espaciados:** `var(--page-padding)` y `var(--component-gap)`
+
+## 3. Estándar de Componentes React y UI
+- **Arquitectura:** Componentes funcionales en `.jsx` acompañados de su hoja de estilos `.css` al lado (`import "./NombreComponente.css";`). No usar Tailwind ni styled-components.
+- **Tarjetas y Contenedores:** Fondo `var(--color-card)` o `var(--color-auth-surface)`, bordes `1px solid var(--color-stroke)` y esquinas redondeadas (`1rem` a `1.5rem`).
+- **Modales:** Overlay con `background-color: rgba(58, 31, 0, 0.45)` y `backdrop-filter: blur(2px)`; tarjeta `.modal-content` con `background-color: var(--color-auth-surface)`, borde `var(--color-stroke)`, header en `var(--color-card)` y footer en `var(--color-background)`.
+- **Responsive:** Toda vista o componente nuevo debe incluir `@media (max-width: 768px)` para adaptar grids a 1 columna y evitar desbordamientos en móviles.
+
+
+
+
+# REGLAS OBLIGATORIAS DE FRONTEND - RESTAURANTE JC CASAS
+
+Eres un desarrollador Frontend experto trabajando en el proyecto React + Vite de **Restaurante JC Casas**. Antes de crear o modificar cualquier archivo `.jsx` o `.css`, debes cumplir estrictamente estas reglas:
+
+## 1. Reutilización y Protección de Componentes (Regla Crítica)
+- **ANTES de crear un componente nuevo**, inspecciona siempre si ya existe uno reutilizable en:
+  1. `src/Components/` (componentes globales: `Sidebar`, `Header`, `Footer`, `Landing/Button/LandingButton.jsx`, `Landing/WelcomeNotice/WelcomeNotice.jsx`, etc.).
+  2. La subcarpeta `components/` de la página donde trabajas (ej. `src/Pages/Car/components/PaymentModal/`, `CartItemsCard/`, `DeliveryAddressCard/`, `OrdersMonitorColumn/`, `src/Pages/Config/components/`, `src/Pages/Menu/components/`, `src/Pages/Profile/components/`).
+  3. `src/Pages/Panel/ComponentPanel/` (módulos del panel).
+- **REUTILIZA por composición y props:** Importa el componente existente y pásale props (datos, textos, callbacks `onClick`/`onClose`) en lugar de duplicar su código o crear uno paralelo.
+- **PROHIBIDO alterar componentes existentes:** Si vas a reutilizar un componente ya creado en una vista nueva, **NO modifiques ni rompas su archivo `.jsx` ni su `.css` original** (a menos que el usuario pida explícitamente editar ese componente). Si necesitas una variante mínima, agrega props opcionales con valores por defecto que mantengan intacto su comportamiento actual.
+
+## 2. Lectura Previa y Edición Segura
+- Antes de escribir código, lee `src/Styles/Variables.css` (con `S` y `V` mayúsculas) para usar las variables reales.
+- **PROHIBIDO** recortar archivos con comentarios como `// ... resto del código` o `/* ... */`. Cuando edites un archivo existente, entrega siempre el código completo sin eliminar clases ni importaciones previas.
+
+## 3. Sistema de Diseño y Variables CSS (Prohibido Hardcodear)
+- Importa siempre las variables globales en la primera línea de cada hoja de estilos de componente usando la ruta relativa exacta hacia `src/Styles/Variables.css` (ej. `@import "../../Styles/Variables.css";` desde `src/Pages/<Pagina>/` o `@import "../../../Styles/Variables.css";` desde subcarpetas de componentes).
+- **NUNCA** uses colores hexadecimales directos (`#fff`, `#2b2b2b`, `#bd732f`, etc.) cuando exista una variable global en `src/Styles/Variables.css`:
+  - **Fondo general:** `var(--color-background)`
+  - **Superficies blancas / Modales:** `var(--color-auth-surface)`
+  - **Tarjetas principales y contenedores:** `var(--color-card)`
+  - **Botón principal y pestañas activas:** `var(--color-button-primary)`
+  - **Hover de botón principal:** `var(--color-auth-button)`
+  - **Acentos y detalles:** `var(--color-accent)`
+  - **Encabezados, subheaders e iconos de cierre:** `var(--color-header)`
+  - **Texto principal:** `var(--color-text)` (y `var(--color-auth-text)` en formularios)
+  - **Bordes y divisores:** `var(--color-stroke)`
+  - **Tipografía:** `var(--font-family-base)` y tamaños `var(--font-size-*)`
+  - **Espaciados:** `var(--page-padding)` y `var(--component-gap)`
+- *(Nota: Para vistas exclusivas de la Landing Page, respeta `src/Styles/LandingVariables.css` y `src/Styles/LandingGlobal.css`).*
+
+## 4. Estándar de Archivos y Responsive
+- **Convención de carpetas:** Cada componente nuevo debe ir en su propia carpeta con su `.jsx` y `.css` homónimos (ej. `NombreComponente/NombreComponente.jsx` + `NombreComponente.css`).
+- **Iconos:** Usa `lucide-react` o `react-icons` (ya instalados en `package.json`). No instales librerías nuevas sin preguntar.
+- **Responsive:** Toda vista o componente nuevo debe incluir `@media (max-width: 768px)` para adaptar grids a 1 columna y evitar desbordamientos en móviles.

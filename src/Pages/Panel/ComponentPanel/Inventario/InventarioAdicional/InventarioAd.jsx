@@ -82,11 +82,6 @@ export default function AdicionalesM() {
   // Estados para Modal de Eliminación
   const [deletingId, setDeletingId] = useState(null);
 
-  const totalAdicionales = adicionales.length;
-  const disponibles = adicionales.filter(
-    (item) => item.disponible && item.cantidad > 0,
-  ).length;
-
   const updateCantidad = (id, delta, e) => {
     e.stopPropagation();
     setAdicionales((prev) =>
@@ -199,24 +194,6 @@ export default function AdicionalesM() {
         >
           <span>+</span> Añadir producto
         </button>
-      </div>
-
-      {/* Métricas */}
-      <div className="metrics-grid">
-        <div className="metric-card">
-          <div className="metric-icon blue"><FaGlassWater aria-hidden="true" /></div>
-          <div className="metric-info">
-            <span className="metric-label">Total Productos</span>
-            <strong className="metric-value">{totalAdicionales}</strong>
-          </div>
-        </div>
-        <div className="metric-card">
-          <div className="metric-icon green">✓</div>
-          <div className="metric-info">
-            <span className="metric-label">Disponibles a la Venta</span>
-            <strong className="metric-value">{disponibles}</strong>
-          </div>
-        </div>
       </div>
 
       {/* Toolbar y Filtros */}

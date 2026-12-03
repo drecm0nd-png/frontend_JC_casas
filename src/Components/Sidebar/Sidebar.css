@@ -218,9 +218,9 @@
 }
 
 /* ==========================================================================
-   RESPONSIVO PARA MÓVILES (SIDEBAR COMPACTO)
+   RESPONSIVO: TABLET (769px - 1024px) - SIDEBAR COMPACTO DE ÍCONOS
    ========================================================================== */
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
   .app-sidebar {
     width: 80px;
     padding: 1.5rem 0.6rem;
@@ -241,5 +241,161 @@
   }
   .sidebar-compact-link {
     display: flex;
+  }
+}
+
+/* ==========================================================================
+   RESPONSIVO: MÓVIL (<= 959px) - SIDEBAR OCULTO COMO DRAWER CON PESTAÑA LATERAL
+   Por defecto el sidebar está fuera de pantalla (translateX(-100%)) y no
+   ocupa ancho en el flujo; el contenido principal usa el 100% del viewport.
+   ========================================================================== */
+@media (max-width: 959px) {
+  /* Overlay oscuro cuando el drawer está abierto */
+  .sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 8, 4, 0.45);
+    backdrop-filter: blur(2px);
+    z-index: 950;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .home-sidebar-drawer.is-open .sidebar-backdrop {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  /* Sidebar oculto por defecto, se desliza como drawer al abrirse */
+  .app-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 260px;
+    height: 100vh;
+    z-index: 1000;
+    will-change: transform;
+    transform: translateX(-100%);
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: var(--sb-shadow);
+  }
+  .home-sidebar-drawer.is-open .app-sidebar {
+    transform: translateX(0);
+  }
+
+  /* Pestaña disparadora semicircular pegada al borde izquierdo (cerrado) */
+  .home-sidebar-arrow-btn {
+    position: fixed;
+    top: 50%;
+    left: 0;
+    z-index: 1001;
+    transform: translateY(-50%);
+    width: 2rem;
+    height: 3.25rem;
+    min-width: 36px;
+    min-height: 48px;
+    touch-action: manipulation;
+    border: 1px solid var(--sb-border);
+    border-left: none;
+    border-radius: 0 999px 999px 0;
+    background: var(--sb-bg);
+    color: var(--sb-text);
+    font-size: 1.35rem;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    box-shadow: 2px 0 12px rgba(74, 37, 17, 0.1);
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+  .home-sidebar-arrow-btn:active {
+    background: var(--sb-hover-bg);
+    color: var(--sb-hover-text);
+    border-color: var(--sb-hover-border);
+  }
+
+  /* Sin estados :hover en pantallas táctiles (evitan el doble toque) */
+  @media (hover: none) {
+    .home-sidebar-arrow-btn:hover,
+    .home-sidebar-arrow-btn:focus {
+      background: var(--sb-bg);
+      color: var(--sb-text);
+      border-color: var(--sb-border);
+      box-shadow: 2px 0 12px rgba(74, 37, 17, 0.1);
+    }
+    .sidebar-link:hover {
+      background-color: transparent;
+      color: var(--sb-text);
+      border-color: transparent;
+      transform: none;
+    }
+    .sidebar-link:focus {
+      outline: 2px solid var(--color-button-primary);
+      outline-offset: 2px;
+    }
+  }
+
+  .sidebar-logo-img {
+    width: 48px;
+    height: 48px;
+  }
+  .sidebar-link span {
+    display: block;
+  }
+  .sidebar-link {
+    justify-content: flex-start;
+    padding: 0.95rem 1rem;
+  }
+  .sidebar-locked-box {
+    display: none;
+  }
+  .sidebar-compact-link {
+    display: flex;
+  }
+  .sidebar-brand {
+    padding-bottom: 1rem;
+    margin-bottom: 1rem;
+  }
+  .sidebar-footer {
+    padding-top: 1rem;
+  }
+}
+
+/* ==========================================================================
+   ESCRITORIO (min-width: 960px) - PESTAÑA LATERAL VISIBLE SIEMPRE CERRADA
+   ========================================================================== */
+@media (min-width: 960px) {
+  .home-sidebar-arrow-btn {
+    position: fixed;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 1001;
+    width: 1.75rem;
+    height: 2.75rem;
+    touch-action: manipulation;
+    border: 1px solid var(--sb-border);
+    border-left: none;
+    border-radius: 0 999px 999px 0;
+    background: var(--sb-bg);
+    color: var(--sb-text);
+    font-size: 1.35rem;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 2px 0 12px rgba(74, 37, 17, 0.1);
+    transition: left 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+      background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+
+  /* Ocultar pestaña cuando el drawer está abierto */
+  .app-with-sidebar:has(.home-sidebar-drawer.is-open) .home-sidebar-arrow-btn {
+    left: -2.1rem;
+    opacity: 0;
+    pointer-events: none;
   }
 }

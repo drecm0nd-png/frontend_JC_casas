@@ -27,7 +27,7 @@ const ESTADO_LABELS = {
 export default function HistorialPedidos() {
   const [activeFilter, setActiveFilter] = useState("todos");
   const [searchTerm, setSearchTerm] = useState("");
-  const [expandedId, setExpandedId] = useState("JC-8492");
+  const [expandedId, setExpandedId] = useState(null);
 
   const [pedidos, setPedidos] = useState([
     {
@@ -171,49 +171,6 @@ export default function HistorialPedidos() {
         <p className="pedidos-subtitle">
           Haz clic sobre cualquier tarjeta para ver el detalle completo del cliente, pago y entrega.
         </p>
-      </div>
-
-      {/* Tarjetas KPI */}
-      <div className="kpi-grid">
-        <div className="kpi-card">
-          <div className="kpi-icon-box amber">
-            <CheckCircle2 size={24} />
-          </div>
-          <div>
-            <p className="kpi-label">ENTREGADOS</p>
-            <h3 className="kpi-value">
-              {pedidos.filter((p) => p.estado === "entregado").length}
-            </h3>
-          </div>
-        </div>
-
-        <div className="kpi-card">
-          <div className="kpi-icon-box blue">
-            <Clock size={24} />
-          </div>
-          <div>
-            <p className="kpi-label">EN CURSO (PEND. / CONF. / ENV.)</p>
-            <h3 className="kpi-value">
-              {
-                pedidos.filter((p) =>
-                  ["pendiente", "confirmado", "enviado"].includes(p.estado)
-                ).length
-              }
-            </h3>
-          </div>
-        </div>
-
-        <div className="kpi-card">
-          <div className="kpi-icon-box red">
-            <XCircle size={24} />
-          </div>
-          <div>
-            <p className="kpi-label">CANCELADOS</p>
-            <h3 className="kpi-value">
-              {pedidos.filter((p) => p.estado === "cancelado").length}
-            </h3>
-          </div>
-        </div>
       </div>
 
       {/* Buscador y Filtros */}

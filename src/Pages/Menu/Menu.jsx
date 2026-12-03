@@ -1,5 +1,6 @@
-import React, { useState } from "react";
-import { Plus } from "lucide-react";
+import React, { useState, useRef } from "react";
+import { createPortal } from "react-dom";
+import { Plus, CheckCircle2 } from "lucide-react";
 import BebidasSection from "../../Components/BebidasSection/BebidasSection";
 import TarjetasMenu from '../../Components/Tarjetas/TarjetasMenu';
 import LunchBuilder from "../../Components/LunchBuilder/LunchBuilder";
@@ -21,14 +22,15 @@ export default function Menu() {
     { id: 2, imagen: 'Platano/Ensalada', titulo: 'Tajada o Ensalada', descripcion: 'Maduro frito o ensalda fresca.' }
   ];
 
-  // Estados visuales principales
   const [openPrincipio, setOpenPrincipio] = useState(false);
   const [openProteina, setOpenProteina] = useState(false);
   const [openAcompanamiento, setOpenAcompanamiento] = useState(false);
 
-  // Estado del Modal de armado de almuerzo
   const [modalAbierto, setModalAbierto] = useState(false);
   const [itemSeleccionado, setItemSeleccionado] = useState(null);
+
+  const [mensajeToast, setMensajeToast] = useState("");
+  const toastTimerRef = useRef(null);
 
   const handleAbrirModal = (item) => {
     setItemSeleccionado(item);
@@ -40,9 +42,20 @@ export default function Menu() {
     setItemSeleccionado(null);
   };
 
+  const handleAgregarAdicional = (item) => {
+    setMensajeToast(`Adicional agregado al carrito (${item.nombre})`);
+
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+    }
+
+    toastTimerRef.current = setTimeout(() => {
+      setMensajeToast("");
+    }, 2200);
+  };
+
   return (
     <div className="menu-page-container">
-      
       {/* Cabecera unificada */}
       <div className="global-header">
         <div>
@@ -56,7 +69,6 @@ export default function Menu() {
       </div>
 
       <div className="menu-main-content">
-
         {/* Banner Destacado del Almuerzo */}
         <section id="almuerzo" className="hero-dish-card">
           <div className="hero-overlay">
@@ -66,7 +78,7 @@ export default function Menu() {
               <p>Incluye: 1 Principio + 1 Proteína + Acompañamiento + Bebida</p>
               <span className="hero-price">22.500$</span>
             </div>
-            <button 
+            <button
               type="button"
               className="btn-primary-action"
               onClick={() => handleAbrirModal({ nombre: "Almuerzo Corriente / Ejecutivo", precio: 22500 })}
@@ -103,7 +115,7 @@ export default function Menu() {
               {DatosProteina.map((item) => (
                 <TarjetasMenu key={item.id} imagen={item.imagen} titulo={item.titulo} descripcion={item.descripcion} />
               ))}
-            </div> 
+            </div>
           </div>
 
           <div className="third-column">
@@ -130,7 +142,11 @@ export default function Menu() {
                 <p>Con pollo, mazorca, alcaparras y crema de leche.</p>
                 <div className="extra-footer">
                   <span className="price">8.000$</span>
-                  <button type="button" className="btn-add" onClick={() => handleAbrirModal({ nombre: "Sopa de Ajiaco Santafereño", precio: 8000 })}>
+                  <button
+                    type="button"
+                    className="btn-add"
+                    onClick={() => handleAgregarAdicional({ nombre: "Sopa de Ajiaco Santafereño", precio: 8000 })}
+                  >
                     <Plus size={18} />
                   </button>
                 </div>
@@ -143,7 +159,11 @@ export default function Menu() {
                 <p>Sopa especial con plátano, yuca y verdura fresca.</p>
                 <div className="extra-footer">
                   <span className="price">7.500$</span>
-                  <button type="button" className="btn-add" onClick={() => handleAbrirModal({ nombre: "Sopa de Sancocho", precio: 7500 })}>
+                  <button
+                    type="button"
+                    className="btn-add"
+                    onClick={() => handleAgregarAdicional({ nombre: "Sopa de Sancocho", precio: 7500 })}
+                  >
                     <Plus size={18} />
                   </button>
                 </div>
@@ -156,7 +176,11 @@ export default function Menu() {
                 <p>Aguacate, maíz dulce, queso y lechugas.</p>
                 <div className="extra-footer">
                   <span className="price">6.500$</span>
-                  <button type="button" className="btn-add" onClick={() => handleAbrirModal({ nombre: "Ensalada Especial", precio: 6500 })}>
+                  <button
+                    type="button"
+                    className="btn-add"
+                    onClick={() => handleAgregarAdicional({ nombre: "Ensalada Especial", precio: 6500 })}
+                  >
                     <Plus size={18} />
                   </button>
                 </div>
@@ -165,17 +189,26 @@ export default function Menu() {
           </div>
         </section>
 
-        <BebidasSection id="bebidas" onSelectBebida={handleAbrirModal} />
-
+        <BebidasSection id="bebidas" onSelectBebida={handleAgregarAdicional} />
       </div>
 
-      {/* COMPONENTE INDEPENDIENTE DE ARMADO DE ALMUERZO */}
-      <LunchBuilder 
-        isOpen={modalAbierto} 
-        onClose={handleCerrarModal} 
-        itemSeleccionado={itemSeleccionado} 
-      />
+      {/* PORTAL EN document.body PARA QUE SIEMPRE APAREZCA EN LA POSICIÓN ACTUAL DE PANTALLA */}
+      {mensajeToast &&
+        createPortal(
+          <div className="menu-toast-viewport" role="status" aria-live="polite">
+            <div className="menu-toast-pill">
+              <CheckCircle2 size={20} className="menu-toast-icon" />
+              <span>{mensajeToast}</span>
+            </div>
+          </div>,
+          document.body
+        )}
 
+      <LunchBuilder
+        isOpen={modalAbierto}
+        onClose={handleCerrarModal}
+        itemSeleccionado={itemSeleccionado}
+      />
     </div>
   );
 }

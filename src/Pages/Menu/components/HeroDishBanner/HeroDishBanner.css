@@ -64,10 +64,24 @@
   background-color: var(--color-primary-hover, #a76b32);
 }
 
-@media (max-width: 650px) {
+@media (max-width: 768px) {
   .hero-overlay {
     flex-direction: column;
     align-items: flex-start;
     gap: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-info h2 {
+    font-size: 1.5rem;
+  }
+  .hero-price {
+    font-size: 1.3rem;
+  }
+  .btn-primary-action {
+    width: 100%;
+    padding: 0.85rem 1.5rem;
+    font-size: 1rem;
   }
 }

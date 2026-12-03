@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { FaPrint, FaFileLines, FaMoneyBillWave, FaReceipt } from "react-icons/fa6";
+import { useState, useEffect } from "react";
+import { FaPrint, FaReceipt } from "react-icons/fa6";
 import "./Impresion.css";
 
 // Historial de ejemplo con fechas y montos
@@ -58,6 +58,7 @@ export default function Impresion() {
   const [impresoraSeleccionada, setImpresoraSeleccionada] = useState(
     DISPOSITIVOS_DISPONIBLES[0],
   );
+  const [dropdownOpen, setDropdownOpen] = useState(false);
   // Fecha actual por defecto en formato YYYY-MM-DD
   const [fechaFiltro, setFechaFiltro] = useState("2026-10-27");
   const [expandedCardId, setExpandedCardId] = useState(null);
@@ -67,13 +68,6 @@ export default function Impresion() {
     (item) => item.fecha === fechaFiltro,
   );
 
-  // Calcular el valor total de las ventas de ese día
-  const totalVentasDia = impresionesDelDia.reduce(
-    (acc, item) => acc + item.total,
-    0,
-  );
-  const totalImpresionesDia = impresionesDelDia.length;
-
   const toggleExpand = (id) => {
     setExpandedCardId(expandedCardId === id ? null : id);
   };
@@ -81,6 +75,14 @@ export default function Impresion() {
   const handleTestPrint = () => {
     alert(`Enviando página de prueba a: ${impresoraSeleccionada}`);
   };
+
+  useEffect(() => {
+    const handleClickOutside = () => {
+      if (dropdownOpen) setDropdownOpen(false);
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [dropdownOpen]);
 
   return (
     <div className="impresion-container">
@@ -103,40 +105,45 @@ export default function Impresion() {
             <span className="metric-label">
               Dispositivo Activo para Comandas
             </span>
-            <select
-              className="printer-select"
-              value={impresoraSeleccionada}
-              onChange={(e) => setImpresoraSeleccionada(e.target.value)}
-            >
-              {DISPOSITIVOS_DISPONIBLES.map((imp, idx) => (
-                <option key={idx} value={imp}>
-                  {imp}
-                </option>
-              ))}
-            </select>
+            <div className="selector-printer-container">
+              <div className="custom-select-wrapper" onClick={(e) => {
+                e.stopPropagation();
+                setDropdownOpen(!dropdownOpen);
+              }}>
+              <button
+                type="button"
+                className={`custom-select-trigger ${dropdownOpen ? "open" : ""}`}
+                aria-label="Seleccionar impresora"
+              >
+                <span className="select-value">{impresoraSeleccionada}</span>
+                <span className="select-arrow">▼</span>
+              </button>
+              {dropdownOpen && (
+                <ul className="custom-select-list">
+                  {DISPOSITIVOS_DISPONIBLES.map((imp, idx) => (
+                    <li
+                      key={idx}
+                      className={`custom-select-option ${
+                        imp === impresoraSeleccionada ? "selected" : ""
+                      }`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setImpresoraSeleccionada(imp);
+                        setDropdownOpen(false);
+                      }}
+                    >
+                      {imp}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            </div>
           </div>
         </div>
         <button className="btn-test-print" onClick={handleTestPrint}>
           Imprimir Prueba
         </button>
-      </div>
-
-      {/* Tarjetas de Métricas del Día */}
-      <div className="metrics-grid">
-        <div className="metric-card">
-          <div className="metric-icon-box"><FaFileLines aria-hidden="true" /></div>
-          <div>
-            <span className="metric-label">Comandas Impresas (Día)</span>
-            <h3 className="metric-value">{totalImpresionesDia}</h3>
-          </div>
-        </div>
-        <div className="metric-card">
-          <div className="metric-icon-box success"><FaMoneyBillWave aria-hidden="true" /></div>
-          <div>
-            <span className="metric-label">Valor Total Ventas (Día)</span>
-            <h3 className="metric-value">${totalVentasDia.toLocaleString()}</h3>
-          </div>
-        </div>
       </div>
 
       {/* Barra de Filtro por Día */}

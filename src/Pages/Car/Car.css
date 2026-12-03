@@ -83,9 +83,32 @@
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
   .car-main-grid {
     grid-template-columns: 1fr;
+    gap: 1.2rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .car-page-container {
+    padding: 1.5rem 0.9rem;
+  }
+  .car-main-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  .car-title {
+    font-size: 1.6rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .car-page-container {
+    padding: 1rem 0.75rem;
+  }
+  .car-card-box {
+    padding: 1.2rem 1rem;
   }
 }
 

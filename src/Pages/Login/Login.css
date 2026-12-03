@@ -394,8 +394,8 @@
     left: 0;
     z-index: 1200;
     transform: translateY(-50%);
-    width: 2rem;
-    height: 3.25rem;
+    width: 1.75rem;
+    height: 2.75rem;
     border: 1px solid var(--color-stroke);
     border-left: none;
     border-radius: 0 999px 999px 0;
@@ -407,6 +407,13 @@
     place-items: center;
     cursor: pointer;
     box-shadow: 0 6px 18px rgba(35, 16, 6, 0.16);
+  }
+
+  /* Ocultar pestaña cuando el drawer está abierto */
+  .app-with-sidebar--auth:has(.home-sidebar-drawer.is-open) .home-sidebar-arrow-btn {
+    left: -2.1rem;
+    opacity: 0;
+    pointer-events: none;
   }
 
   .app-with-sidebar--auth .app-main-content {

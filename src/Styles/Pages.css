@@ -3,4 +3,18 @@
   margin: 0 auto;
   padding: var(--page-padding);
   min-height: 18rem;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+@media (max-width: 1024px) {
+  .page-layout {
+    padding: 1.5rem 1rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .page-layout {
+    padding: 1rem 0.75rem;
+  }
 }

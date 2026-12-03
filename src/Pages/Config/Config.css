@@ -194,6 +194,21 @@ body.dark-mode .config-page-container,
   }
 }
 
+@media (max-width: 1024px) {
+  .config-main-grid-two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .config-inner-wrapper {
+    padding: 1.5rem 1rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .config-inner-wrapper {
+    padding: 1rem 0.8rem;
+  }
+}
+
 @media (max-width: 960px) {
   .config-main-grid-two {
     grid-template-columns: minmax(0, 1fr);
