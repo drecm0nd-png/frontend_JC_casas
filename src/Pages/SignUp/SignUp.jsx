@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import "./SignUp.css";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../Hooks/UseAuth.js";
+import AuthTabs from "../../Components/Auth/AuthTabs/AuthTabs.jsx";
 
 function SignUp() {
   const navigate = useNavigate();
@@ -25,31 +26,25 @@ function SignUp() {
     <div className="signup-container">
       <div className="signup-card">
         <div className="signup-form-section">
-          <div className="form-wrapper">
-            <header className="signup-header">
-              <img
-                className="brand-logo"
-                src="/src/assets/img/logo_restaurante.png"
-                alt="Logo Restaurante JCasas"
+            <div className="signup-form-wrapper">
+              <header className="signup-header">
+                <img
+                  className="signup-logo"
+                  src="/src/assets/img/logo_restaurante.png"
+                  alt="Logo Restaurante JCasas"
+                />
+                <h1 className="brand-title">JCasas</h1>
+                <p className="brand-subtitle">Regístrate para hacer tu pedido</p>
+              </header>
+
+              <AuthTabs
+                activeTab="register"
+                onTabChange={(tab) => {
+                  if (tab === "login") navigate("/login");
+                }}
               />
-              <h1 className="brand-title">JCasas</h1>
-              <p className="brand-subtitle">Regístrate para hacer tu pedido</p>
-            </header>
 
-            <div className="tab-container">
-              <button
-                className="tab-button inactive"
-                type="button"
-                onClick={() => navigate("/login")}
-              >
-                Iniciar sesión
-              </button>
-              <button className="tab-button active" type="button">
-                Registrarse
-              </button>
-            </div>
-
-            <form className="form-wrapper" onSubmit={(e) => e.preventDefault()}>
+              <form onSubmit={(e) => e.preventDefault()}>
               <div className="form-group">
                 <label className="form-label">Nombre</label>
                 <div className="input-box">

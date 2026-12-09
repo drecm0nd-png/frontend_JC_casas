@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import {
   CheckCircle2,
   Clock,
@@ -11,9 +11,10 @@ import {
   Wallet,
   Truck,
   Receipt,
-  List
+  List,
+  Edit,
+  X
 } from "lucide-react";
-import "../../../Car/components/OrdersMonitorColumn/OrdersMonitorColumn.css";
 import "./Pedidos.css";
 
 const ESTADO_LABELS = {
@@ -24,10 +25,37 @@ const ESTADO_LABELS = {
   cancelado: "Cancelado"
 };
 
+const ESTADO_DESCRIPCIONES = {
+  confirmado: "Pedido recibido y en preparación",
+  pendiente: "Esperando confirmación del pedido",
+  enviado: "En camino hacia el domicilio",
+  entregado: "Pedido entregado al cliente",
+  cancelado: "Pedido cancelado"
+};
+
+const ESTADO_ICONOS = {
+  confirmado: CheckCircle2,
+  pendiente: Clock,
+  enviado: Truck,
+  entregado: CheckCircle2,
+  cancelado: XCircle
+};
+
+const ESTADO_COLORES = {
+  confirmado: "#0369a1",
+  pendiente: "#b45309",
+  enviado: "#6d28d9",
+  entregado: "#15803d",
+  cancelado: "#b91c1c"
+};
+
 export default function HistorialPedidos() {
   const [activeFilter, setActiveFilter] = useState("todos");
   const [searchTerm, setSearchTerm] = useState("");
   const [expandedId, setExpandedId] = useState(null);
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [modalPedidoId, setModalPedidoId] = useState(null);
 
   const [pedidos, setPedidos] = useState([
     {
@@ -38,7 +66,7 @@ export default function HistorialPedidos() {
       telefono: "310 123 4567",
       direccion: "Calle 30 Sur # 12-45, Soacha, Prado Vegas",
       metodoPago: "efectivo",
-      tipoEfectivo: "billete", // "billete" | "monto"
+      tipoEfectivo: "billete",
       billeteSeleccionado: 50000,
       montoEscrito: null,
       costoEnvio: 4000,
@@ -112,10 +140,14 @@ export default function HistorialPedidos() {
     }
   ]);
 
+  const pedidoParaModal = pedidos.find((p) => p.id === modalPedidoId);
+
   const handleStatusChange = (id, newStatus) => {
     setPedidos((prev) =>
       prev.map((p) => (p.id === id ? { ...p, estado: newStatus } : p))
     );
+    setIsModalOpen(false);
+    setModalPedidoId(null);
   };
 
   const toggleAccordion = (id) => {
@@ -251,6 +283,8 @@ export default function HistorialPedidos() {
             const isEnCurso = ["pendiente", "confirmado", "enviado"].includes(
               pedido.estado
             );
+            const EstadoIcon = ESTADO_ICONOS[pedido.estado];
+            const estadoColor = ESTADO_COLORES[pedido.estado];
 
             return (
               <div
@@ -270,31 +304,34 @@ export default function HistorialPedidos() {
                     className="panel-order-actions"
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <div className="panel-status-chips">
-                      {["confirmado", "pendiente", "enviado", "entregado", "cancelado"].map(
-                        (estado) => {
-                          const isActive = pedido.estado === estado;
-                          const label = ESTADO_LABELS[estado];
-                          return (
-                            <button
-                              key={estado}
-                              type="button"
-                              className={`panel-status-chip ${
-                                isActive ? "panel-status-chip--active" : ""
-                              } status-${estado}`}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleStatusChange(pedido.id, estado);
-                              }}
-                              aria-label={label}
-                              aria-pressed={isActive}
-                            >
-                              {label}
-                            </button>
-                          );
-                        }
-                      )}
+                    <div className="panel-order-current-status">
+                      <span
+                        className={`panel-order-badge status-${pedido.estado}`}
+                        style={{
+                          backgroundColor:
+                            estadoColor && estadoColor + "15",
+                          color: estadoColor,
+                          borderColor: estadoColor
+                        }}
+                      >
+                        <EstadoIcon size={12} />
+                        <span>{ESTADO_LABELS[pedido.estado]}</span>
+                      </span>
                     </div>
+
+                    <button
+                      type="button"
+                      className="btn-cambiar-estado"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setModalPedidoId(pedido.id);
+                        setIsModalOpen(true);
+                      }}
+                      aria-label="Cambiar estado del pedido"
+                    >
+                      <Edit size={16} />
+                      <span>Cambiar estado</span>
+                    </button>
 
                     <button
                       type="button"
@@ -416,6 +453,84 @@ export default function HistorialPedidos() {
           })}
         </div>
       </div>
+
+      {/* Modal: Selector de estado por tarjetas */}
+      {isModalOpen && pedidoParaModal && (
+        <div
+          className="estado-modal-overlay"
+          onClick={() => setIsModalOpen(false)}
+        >
+          <div
+            className="estado-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="estado-modal-header">
+              <h3 className="estado-modal-title">
+                Cambiar estado del pedido
+              </h3>
+              <p className="estado-modal-id">Pedido #{pedidoParaModal.id}</p>
+              <button
+                type="button"
+                className="estado-modal-close"
+                onClick={() => setIsModalOpen(false)}
+                aria-label="Cerrar"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <div className="estado-modal-body">
+              <p className="estado-modal-instruccion">
+                Selecciona el nuevo estado para este pedido:
+              </p>
+
+              <div className="estado-grid">
+                {Object.entries(ESTADO_LABELS).map(
+                  ([estadoKey, estadoLabel]) => {
+                    const EstadoIcon = ESTADO_ICONOS[estadoKey];
+                    const descripcion = ESTADO_DESCRIPCIONES[estadoKey];
+                    const esActual = pedidoParaModal.estado === estadoKey;
+
+                    return (
+                      <button
+                        key={estadoKey}
+                        type="button"
+                        className={`estado-tarjeta status-${estadoKey} ${
+                          esActual
+                            ? `estado-tarjeta--activa-${estadoKey}`
+                            : ""
+                        }`}
+                        onClick={() =>
+                          handleStatusChange(pedidoParaModal.id, estadoKey)
+                        }
+                        aria-label={estadoLabel}
+                        aria-pressed={esActual}
+                      >
+                        <div className="estado-tarjeta-icono">
+                          <EstadoIcon size={24} />
+                        </div>
+                        <div className="estado-tarjeta-contenido">
+                          <span className="estado-tarjeta-nombre">
+                            {estadoLabel}
+                          </span>
+                          <span className="estado-tarjeta-descripcion">
+                            {descripcion}
+                          </span>
+                        </div>
+                        {esActual && (
+                          <span className="estado-tarjeta-indicador">
+                            Actual
+                          </span>
+                        )}
+                      </button>
+                    );
+                  }
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

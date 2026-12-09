@@ -6,6 +6,7 @@
   top: calc(100% + 12px);
   right: 0;
   width: 340px;
+  max-width: calc(100vw - 1rem);
   background-color: var(--color-surface, #ffffff);
   border: 1px solid var(--color-stroke, #ebdcc5);
   border-radius: 14px;
@@ -14,6 +15,14 @@
   overflow: hidden;
   animation: dropdownFadeIn 0.2s ease-out forwards;
   box-sizing: border-box;
+}
+
+@media (max-width: 768px) {
+  .notifications-dropdown-container {
+    right: 1rem;
+    width: 280px;
+    max-width: calc(100vw - 2rem);
+  }
 }
 
 @keyframes dropdownFadeIn {

@@ -1067,6 +1067,79 @@
   }
 }
 
+/* ---------- AJUSTES PARA LAPTOP (max-height: 780px / max-width: 1366px) ---------- */
+@media (max-height: 780px) and (max-width: 1366px) {
+  .lp-portada {
+    padding-block: clamp(1.5rem, 1rem + 3vw, 3rem) clamp(2rem, 1.5rem + 3vw, 4rem);
+  }
+
+  .lp-portada__grid {
+    gap: clamp(1.5rem, 1.5rem + 2vw, 2.5rem);
+  }
+
+  .lp-portada__titulo {
+    font-size: clamp(2rem, 1.4rem + 3vw, 3.2rem);
+  }
+
+  .lp-portada__descripcion {
+    font-size: clamp(1rem, 0.95rem + 0.2vw, 1.1rem);
+    margin-bottom: 1.5rem;
+  }
+
+  .lp-portada__acciones {
+    margin-bottom: 1.5rem;
+  }
+
+  .lp-seccion {
+    padding-block: clamp(2.5rem, 2rem + 3vw, 4rem);
+  }
+
+  .lp-seccion__titulo {
+    font-size: clamp(1.8rem, 1.3rem + 2vw, 2.6rem);
+  }
+
+  .lp-cifras__lista {
+    gap: 1rem;
+    padding-block: 1.5rem;
+  }
+
+  .lp-cifras__item strong {
+    font-size: clamp(1.6rem, 1.2rem + 2vw, 2.2rem);
+  }
+
+  .lp-categorias {
+    gap: 0.75rem;
+  }
+
+  .lp-categoria {
+    padding: 1.1rem;
+  }
+
+  .lp-categoria__titulo {
+    font-size: 1.15rem;
+  }
+
+  .lp-desayunos__imagen {
+    min-height: 10rem;
+  }
+
+  .lp-desayunos__texto {
+    padding: clamp(1rem, 0.8rem + 1.5vw, 2rem);
+  }
+
+  .lp-nosotros {
+    gap: 2rem;
+  }
+
+  .lp-cobertura__tarjetas {
+    gap: 0.75rem;
+  }
+
+  .lp-preguntas {
+    gap: 1.5rem;
+  }
+}
+
 /* ===================== Control responsive del menú móvil del Header ===================== */
 @media (min-width: 960px) {
   .header-nav,
@@ -1081,133 +1154,3 @@
   }
 }
 
-.app-with-sidebar,
-.app-main-content,
-.app-page-wrapper {
-  max-width: 100%;
-  overflow-x: clip;
-}
-
-/* ===================== Sidebar desplegable en todas las rutas ===================== */
-.app-with-sidebar .app-sidebar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 260px;
-  height: 100vh;
-  z-index: 1000;
-  will-change: transform;
-  transform: translateX(-100%);
-  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
-  box-shadow: var(--sb-shadow);
-  pointer-events: auto;
-}
-
-.app-with-sidebar .home-sidebar-drawer.is-open .app-sidebar {
-  transform: translateX(0);
-}
-
-.app-with-sidebar .app-main-content {
-  margin-left: 0;
-  width: 100%;
-  position: relative;
-  z-index: 1;
-}
-
-.app-with-sidebar .app-page-wrapper {
-  width: 100%;
-}
-
-/* Zona sensible invisible en el borde izquierdo (disparador hover/click) */
-.sidebar-edge-trigger {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 18px;
-  height: 100vh;
-  z-index: 999;
-  cursor: pointer;
-}
-
-/* Pestaña lateral semicircular (visible siempre en el borde izquierdo) */
-.home-sidebar-arrow-btn {
-  position: fixed;
-  top: 50%;
-  left: 0;
-  z-index: 1001;
-  transform: translateY(-50%);
-  width: 2rem;
-  height: 3.25rem;
-  min-width: 36px;
-  min-height: 48px;
-  touch-action: manipulation;
-  border: 1px solid var(--lp-border);
-  border-left: none;
-  border-radius: 0 999px 999px 0;
-  background: var(--lp-btn);
-  color: var(--lp-btn-text);
-  font-size: 1.35rem;
-  line-height: 1;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  box-shadow: 2px 0 12px rgba(74, 37, 17, 0.1);
-  transition:
-    background-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
-    color 240ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* En escritorio: pestaña siempre visible en el borde izquierdo */
-@media (min-width: 960px) {
-  .home-sidebar-arrow-btn {
-    left: 0;
-    opacity: 1;
-    pointer-events: auto;
-    width: 1.75rem;
-    height: 2.75rem;
-    transition: left 280ms cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 280ms cubic-bezier(0.22, 1, 0.36, 1),
-      background-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
-      color 240ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  /* Ocultar pestaña cuando el drawer está abierto */
-  .app-with-sidebar:has(.home-sidebar-drawer.is-open) .home-sidebar-arrow-btn {
-    left: -2.1rem;
-    opacity: 0;
-    pointer-events: none;
-  }
-}
-
-/* En móvil/tablet: pestaña siempre visible, drawer se abre con clic */
-@media (max-width: 959px) {
-  .home-sidebar-arrow-btn {
-    left: 0;
-    opacity: 1;
-    pointer-events: auto;
-    z-index: 990;
-  }
-  .sidebar-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(10, 8, 4, 0.45);
-    backdrop-filter: blur(2px);
-    z-index: 950;
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-      visibility 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .home-sidebar-drawer.is-open .sidebar-backdrop {
-    opacity: 1;
-    visibility: visible;
-  }
-  .home-sidebar-drawer.is-collapsed .app-sidebar {
-    transform: translateX(-100%);
-    pointer-events: none;
-  }
-  .home-sidebar-drawer.is-open .app-sidebar {
-    transform: translateX(0);
-    pointer-events: auto;
-  }
-}

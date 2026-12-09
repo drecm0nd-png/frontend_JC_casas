@@ -136,3 +136,46 @@ body.dark-mode .footer-copy,
 .dark-mode .footer-copy {
   border-top-color: rgba(24, 24, 24, 0.22);
 }
+
+/* ---------- AJUSTES PARA LAPTOP (max-height: 780px / max-width: 1366px) ---------- */
+@media (max-height: 780px) and (max-width: 1366px) {
+  .footer {
+    padding: 1.5rem var(--page-padding) 0.8rem;
+  }
+
+  .footer-content {
+    gap: var(--component-gap);
+  }
+
+  .title-footer,
+  .contact-title {
+    font-size: var(--font-size-card-title);
+    margin-bottom: 0.6rem;
+  }
+
+  .footer-description {
+    font-size: var(--font-size-small);
+    margin-bottom: 0.75rem;
+  }
+
+  .footer-social {
+    gap: 0.6rem;
+  }
+
+  .footer-social svg {
+    height: 26px;
+    width: 26px;
+  }
+
+  .footer-copy {
+    margin: 1.2rem auto 0;
+    padding-top: 0.75rem;
+    font-size: var(--font-size-caption);
+  }
+
+  @media (min-width: 768px) {
+    .right-footer {
+      padding-left: 2.5rem;
+    }
+  }
+}

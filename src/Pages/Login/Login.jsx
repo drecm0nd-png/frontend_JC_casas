@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../Hooks/UseAuth.js";
 import Button from "../../Components/Button/Button.jsx";
+import AuthTabs from "../../Components/Auth/AuthTabs/AuthTabs.jsx";
 import RecuperarContrasena from "./RecuperarContrasena.jsx";
 import "./Login.css";
 
@@ -67,18 +68,12 @@ function Login() {
               </p>
             </header>
 
-            <div className="tab-container">
-              <button className="tab-button active" type="button">
-                Iniciar sesión
-              </button>
-              <button
-                className="tab-button inactive"
-                type="button"
-                onClick={() => navigate("/registro")}
-              >
-                Registrarse
-              </button>
-            </div>
+            <AuthTabs
+              activeTab="login"
+              onTabChange={(tab) => {
+                if (tab === "register") navigate("/registro");
+              }}
+            />
 
             <form className="form-wrapper" onSubmit={handleSubmit}>
               <div className="form-group">

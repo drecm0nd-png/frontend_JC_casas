@@ -269,7 +269,7 @@ function Header() {
             onMouseLeave={() => setShowBrandMessage(false)}
           >
             <span className="header-title">Jcasas</span>
-            <span className="header-subtitle">Restaurante</span>
+            <span className="header-subtitle">RESTAURANTE</span>
           </Link>
 
           {showBrandMessage && (
@@ -287,13 +287,14 @@ function Header() {
               type="button"
               className="header-notification-btn"
               title="Notificaciones"
+              aria-label="Notificaciones"
               onClick={() => {
                 setShowNotifications(!showNotifications);
                 setShowProfile(false);
                 if (tieneNotificaciones) setTieneNotificaciones(false);
               }}
             >
-              <FaBell size={18} />
+              <FaBell size={16} />
               {tieneNotificaciones && (
                 <span className="notification-badge-dot"></span>
               )}
@@ -314,12 +315,13 @@ function Header() {
               type="button"
               className="header-notification-btn"
               title="Perfil de Usuario"
+              aria-label="Perfil de Usuario"
               onClick={() => {
                 setShowProfile(!showProfile);
                 setShowNotifications(false);
               }}
             >
-              <FaUser size={18} />
+              <FaUser size={16} />
             </button>
 
             <ProfileDropdown
@@ -336,7 +338,7 @@ function Header() {
                 onClick={logout}
                 title="Cerrar sesión"
               >
-                <FaRightFromBracket size={16} />
+                <FaRightFromBracket size={15} />
                 <span>Cerrar sesión</span>
               </button>
             ) : (
@@ -346,9 +348,9 @@ function Header() {
                 title={isLoginPage ? "Registrarse" : "Iniciar sesión"}
               >
                 {isLoginPage ? (
-                  <FaUserPlus size={16} />
+                  <FaUserPlus size={15} />
                 ) : (
-                  <FaArrowRightToBracket size={16} />
+                  <FaArrowRightToBracket size={15} />
                 )}
                 <span>{isLoginPage ? "Registrarse" : "Iniciar sesión"}</span>
               </NavLink>
@@ -368,7 +370,7 @@ function Header() {
         </div>
       </div>
 
-      <nav className="header-subnav desktop-only">
+      <nav className="header-subnav desktop-only" aria-label="Navegación principal">
         {navContent.type === "links" ? (
           <div className="subnav-links">
             {navContent.items.map((link, index) => {

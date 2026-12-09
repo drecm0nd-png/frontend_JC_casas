@@ -396,6 +396,26 @@ body.dark-mode,
 }
 
 /* ==========================================================
+   AJUSTE PARA LAPTOP (max-width: 1366px / max-height: 768px)
+   Reduce sensación de "zoom" sin afectar Full HD > 1440px
+   ========================================================== */
+@media (max-width: 1366px) and (max-height: 768px) {
+  :root {
+    --page-padding: 1.25rem;
+    --component-gap: 1rem;
+
+    --font-size-hero: 2.1rem;
+    --font-size-section-title: 1.7rem;
+    --font-size-subtitle: 1.4rem;
+    --font-size-card-title: 1.15rem;
+    --font-size-lead: 1rem;
+    --font-size-body: 0.95rem;
+    --font-size-small: 0.825rem;
+    --font-size-caption: 0.7rem;
+  }
+}
+
+/* ==========================================================
    ESTILO GLOBAL DE CABECERA (REUTILIZABLE POR CLASE)
    ========================================================== */
 .global-header {

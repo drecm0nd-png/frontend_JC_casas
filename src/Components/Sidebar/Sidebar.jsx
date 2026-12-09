@@ -13,14 +13,23 @@ import { useAuth } from "../../Hooks/UseAuth.js";
 import Logo from "../../assets/img/logo.png";
 import "./Sidebar.css";
 
-export default function Sidebar() {
+export default function Sidebar({ onClose }) {
   const { isAuthenticated } = useAuth();
   const { pathname } = useLocation();
   const isAuthRoute = pathname === "/login" || pathname === "/registro";
 
+  const handleLinkClick = () => {
+    if (onClose) onClose();
+  };
+
   return (
     <aside className="app-sidebar">
-      <Link to="/" className="sidebar-brand" title="Inicio">
+      <Link
+        to="/"
+        className="sidebar-brand"
+        title="Inicio"
+        onClick={handleLinkClick}
+      >
         <img src={Logo} alt="Logo JC Casas" className="sidebar-logo-img" />
       </Link>
 
@@ -28,7 +37,10 @@ export default function Sidebar() {
         <nav className="sidebar-nav">
           <NavLink
             to="/"
-            className={({ isActive }) => `sidebar-link ${isActive ? "active" : ""}`}
+            className={({ isActive }) =>
+              `sidebar-link ${isActive ? "active" : ""}`
+            }
+            onClick={handleLinkClick}
             end
           >
             <FaUserGroup size={20} />
@@ -37,7 +49,10 @@ export default function Sidebar() {
 
           <NavLink
             to="/menu"
-            className={({ isActive }) => `sidebar-link ${isActive ? "active" : ""}`}
+            className={({ isActive }) =>
+              `sidebar-link ${isActive ? "active" : ""}`
+            }
+            onClick={handleLinkClick}
           >
             <FaUtensils size={20} />
             <span>Menú</span>
@@ -45,7 +60,10 @@ export default function Sidebar() {
 
           <NavLink
             to="/panel"
-            className={({ isActive }) => `sidebar-link ${isActive ? "active" : ""}`}
+            className={({ isActive }) =>
+              `sidebar-link ${isActive ? "active" : ""}`
+            }
+            onClick={handleLinkClick}
           >
             <FaChartPie size={20} />
             <span>Panel</span>
@@ -53,7 +71,10 @@ export default function Sidebar() {
 
           <NavLink
             to="/car"
-            className={({ isActive }) => `sidebar-link ${isActive ? "active" : ""}`}
+            className={({ isActive }) =>
+              `sidebar-link ${isActive ? "active" : ""}`
+            }
+            onClick={handleLinkClick}
           >
             <FaCartShopping size={20} />
             <span>Carrito</span>
@@ -66,10 +87,14 @@ export default function Sidebar() {
               <FaLock size={18} />
             </div>
             <p className="sidebar-locked-text">
-              Para acceder a la navegación completa del sistema primero debes iniciar
-              sesión.
+              Para acceder a la navegación completa del sistema primero debes
+              iniciar sesión.
             </p>
-            <Link to="/login" className="sidebar-locked-btn">
+            <Link
+              to="/login"
+              className="sidebar-locked-btn"
+              onClick={handleLinkClick}
+            >
               <FaArrowRightToBracket size={14} />
               <span>Iniciar sesión</span>
             </Link>
@@ -82,6 +107,7 @@ export default function Sidebar() {
             }
             title="Inicio"
             aria-label="Inicio"
+            onClick={handleLinkClick}
             end
           >
             <FaHouse size={20} />
@@ -97,6 +123,7 @@ export default function Sidebar() {
             }
             title="Iniciar sesión"
             aria-label="Iniciar sesión"
+            onClick={handleLinkClick}
           >
             <FaArrowRightToBracket size={20} />
             <span>Iniciar sesión</span>
@@ -107,7 +134,10 @@ export default function Sidebar() {
       <div className="sidebar-footer">
         <NavLink
           to="/configuracion"
-          className={({ isActive }) => `sidebar-link ${isActive ? "active" : ""}`}
+          className={({ isActive }) =>
+            `sidebar-link ${isActive ? "active" : ""}`
+          }
+          onClick={handleLinkClick}
         >
           <FaGear size={20} />
           <span>Configuración</span>

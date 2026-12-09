@@ -24,6 +24,7 @@ export default function App() {
 
   const [sidebarHovered, setSidebarHovered] = useState(false);
 
+  // Cierra el sidebar automáticamente al cambiar de ruta
   useEffect(() => {
     setSidebarHovered(false);
   }, [pathname]);
@@ -31,12 +32,14 @@ export default function App() {
   const openSidebar = () => setSidebarHovered(true);
   const closeSidebar = () => setSidebarHovered(false);
 
+  // Protección de rutas privadas
   useEffect(() => {
     if (!isAuthenticated && !PUBLIC_UNAUTH_ROUTES.has(pathname)) {
       navigate("/", { replace: true });
     }
   }, [isAuthenticated, pathname, navigate]);
 
+  // Sincronización global del modo oscuro
   useEffect(() => {
     try {
       const raw = localStorage.getItem("jcasas:config_state");
@@ -55,29 +58,45 @@ export default function App() {
   }, []);
 
   return (
-    <div className={`app-with-sidebar${isAuthPage ? " app-with-sidebar--auth" : ""}`}>
+    <div
+      className={`app-with-sidebar${
+        isAuthPage ? " app-with-sidebar--auth" : ""
+      }${sidebarHovered ? " is-sidebar-open" : ""}`}
+    >
+      {/* Zona invisible en el borde izquierdo para activar al pasar el mouse */}
       <div
         className="sidebar-edge-trigger"
         onMouseEnter={openSidebar}
         onClick={openSidebar}
+        aria-hidden="true"
       />
 
+      {/* Pestaña semicircular café oscuro pegada al borde izquierdo */}
       <button
         type="button"
         className="home-sidebar-arrow-btn"
-        aria-label="Mostrar menú lateral"
+        aria-label={
+          sidebarHovered ? "Ocultar menú lateral" : "Mostrar menú lateral"
+        }
         onMouseEnter={openSidebar}
         onFocus={openSidebar}
         onClick={() => setSidebarHovered((prev) => !prev)}
       >
-        &rsaquo;
+        {sidebarHovered ? "‹" : "›"}
       </button>
 
+      {/* Cajón lateral único */}
       <div
-        className={`home-sidebar-drawer${sidebarHovered ? " is-open" : " is-collapsed"}`}
+        className={`home-sidebar-drawer${
+          sidebarHovered ? " is-open" : " is-collapsed"
+        }`}
         onMouseLeave={closeSidebar}
       >
-        <div className="sidebar-backdrop" onClick={closeSidebar} />
+        <div
+          className="sidebar-backdrop"
+          onClick={closeSidebar}
+          aria-hidden="true"
+        />
         <Sidebar isDrawerOpen={sidebarHovered} onClose={closeSidebar} />
       </div>
 
