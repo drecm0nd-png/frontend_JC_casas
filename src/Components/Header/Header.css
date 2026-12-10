@@ -441,10 +441,10 @@
 
 @media (max-width: 850px) {
   .header-wrapper {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
     width: 100%;
     z-index: 1100;
   }

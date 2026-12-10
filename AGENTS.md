@@ -79,6 +79,23 @@ Eres un desarrollador Frontend experto trabajando en el proyecto React + Vite de
 - **REUTILIZA por composición y props:** Importa el componente existente y pásale props (datos, textos, callbacks `onClick`/`onClose`) en lugar de duplicar su código o crear uno paralelo.
 - **PROHIBIDO alterar componentes existentes:** Si vas a reutilizar un componente ya creado en una vista nueva, **NO modifiques ni rompas su archivo `.jsx` ni su `.css` original** (a menos que el usuario pida explícitamente editar ese componente). Si necesitas una variante mínima, agrega props opcionales con valores por defecto que mantengan intacto su comportamiento actual.
 
+
+
+
+## Reglas de Modificación Segura (Componentes y Media Queries)
+
+### 1. Retrocompatibilidad y Extensión Segura de Componentes (`.jsx`)
+- **NUNCA rompas el comportamiento, los estados ni las props actuales** de un componente existente al pedir un cambio de diseño o funcionalidad.
+- **Extiende sin alterar:** Agrega siempre `props` opcionales con valores por defecto (`defaultProps` o asignación en parámetros) para que todas las vistas donde ya se usa el componente sigan funcionando exactamente igual.
+- **Prohibido eliminar lógica previa:** No borres handlers, efectos (`useEffect`), clases CSS base ni importaciones existentes salvo que se indique de forma explícita.
+
+### 2. Aislamiento Estricto en Cambios de Media Queries (`@media`)
+- Cuando se solicite ajustar el diseño responsivo de una resolución o pantalla específica, **modifica única y exclusivamente las reglas dentro de ese bloque `@media`**.
+- **PROHIBIDO** reescribir la estructura HTML/JSX desde cero, alterar las reglas CSS base de escritorio o modificar la paleta de colores definida en `src/Styles/Variables.css` (o `LandingVariables.css`).
+- **Evita efectos colaterales:** No uses `display` o `grid-template-columns` con `!important` fuera del breakpoint exacto solicitado ni dejes reglas sueltas que deformen otras resoluciones.
+- **Entrega íntegra:** Conserva intacto el resto del archivo `.css` sin recortar bloques con comentarios como `/* ... resto del código ... */`.
+
+
 ## 2. Lectura Previa y Edición Segura
 - Antes de escribir código, lee `src/Styles/Variables.css` (con `S` y `V` mayúsculas) para usar las variables reales.
 - **PROHIBIDO** recortar archivos con comentarios como `// ... resto del código` o `/* ... */`. Cuando edites un archivo existente, entrega siempre el código completo sin eliminar clases ni importaciones previas.

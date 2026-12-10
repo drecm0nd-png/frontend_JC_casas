@@ -219,6 +219,13 @@
 /* ==========================================================================
    RESPONSIVO: MÓVIL (<= 959px) - BOTÓN SIEMPRE VISIBLE EN EL BORDE
    ========================================================================== */
+@media (max-width: 768px) {
+  .home-sidebar-drawer.is-open .home-sidebar-arrow-btn {
+    left: 280px;
+    z-index: 1205;
+  }
+}
+
 @media (max-width: 959px) {
   .sidebar-edge-trigger {
     display: none;
@@ -245,6 +252,7 @@
     position: fixed;
     top: 0;
     left: 0;
+    margin-left: 0;
     width: 72px;
     height: 100dvh;
     padding: 4.5rem 0.45rem 1.25rem 0.45rem;
@@ -309,7 +317,8 @@
       border-color 0.2s ease;
   }
 
-  .home-sidebar-drawer.is-open .home-sidebar-arrow-btn {
+  .home-sidebar-drawer.is-open .home-sidebar-arrow-btn,
+  .app-with-sidebar.is-sidebar-open .home-sidebar-arrow-btn {
     left: 72px;
   }
 
@@ -377,6 +386,14 @@
 
   .sidebar-footer {
     padding-top: 0.9rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .home-sidebar-drawer.is-open .home-sidebar-arrow-btn,
+  .app-with-sidebar.is-sidebar-open .home-sidebar-arrow-btn {
+    left: 72px !important;
+    z-index: 1205 !important;
   }
 }
 
