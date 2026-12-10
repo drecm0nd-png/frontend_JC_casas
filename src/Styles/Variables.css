@@ -464,3 +464,44 @@ body.dark-mode,
   align-items: center;
   gap: 0.5rem;
 }
+
+/* En :root (MODALIDAD NORMAL -> FULL CAFÉ Y BEIGE) */
+:root {
+  --hdr-main-bg: #3b1e0e;
+  --hdr-subnav-bg: #4d2814;
+  --hdr-subnav-border: #6e3d21;
+  --hdr-text: #f5ead8;
+  --hdr-text-muted: #d8c2a5;
+  --hdr-hover: #fff9f0;
+  --hdr-active: #fff9f0;
+  --hdr-btn-bg: #5a3018;
+  --hdr-btn-border: #c8a27a;
+  --hdr-btn-text: #f5ead8;
+  --hdr-btn-hover-bg: #e8d5b7;
+  --hdr-btn-hover-border: #f5ead8;
+  --hdr-btn-hover-text: #2e1609;
+  --hdr-icon-hover-bg: rgba(245, 234, 216, 0.12);
+  --hdr-badge-border: #3b1e0e;
+}
+
+/* En MODO OSCURO -> FULL BEIGE Y CAFÉ */
+[data-theme="dark"],
+:root.dark-mode,
+body.dark-mode,
+.dark-mode {
+  --hdr-main-bg: #efe3cf;
+  --hdr-subnav-bg: #dec9ab;
+  --hdr-subnav-border: rgba(59, 30, 14, 0.22);
+  --hdr-text: #2b170c;
+  --hdr-text-muted: #5c3b24;
+  --hdr-hover: #6e3a1b;
+  --hdr-active: #1f0f07;
+  --hdr-btn-bg: rgba(59, 30, 14, 0.08);
+  --hdr-btn-border: #4d2814;
+  --hdr-btn-text: #2b170c;
+  --hdr-btn-hover-bg: #3b1e0e;
+  --hdr-btn-hover-border: #3b1e0e;
+  --hdr-btn-hover-text: #f5ead8;
+  --hdr-icon-hover-bg: rgba(59, 30, 14, 0.1);
+  --hdr-badge-border: #efe3cf;
+}

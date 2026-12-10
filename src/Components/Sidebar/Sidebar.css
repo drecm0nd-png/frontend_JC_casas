@@ -9,7 +9,7 @@
   flex-direction: column;
   justify-content: space-between;
   padding: 2rem 1.4rem;
-  height: 100vh;
+  height: 100dvh;
   position: sticky;
   top: 0;
   box-sizing: border-box;
@@ -56,6 +56,11 @@
   object-fit: contain;
   border-radius: 50%;
   transition: transform 0.25s ease;
+}
+
+.sidebar-mobile-home-icon {
+  display: none;
+  color: var(--sb-icon);
 }
 
 .sidebar-brand:hover .sidebar-logo-img {
@@ -212,8 +217,7 @@
 }
 
 /* ==========================================================================
-   RESPONSIVO: MÓVIL (<= 959px) - SIDEBAR OCULTO COMO DRAWER CON PESTAÑA LATERAL
-   (Se mantiene 100% intacto tal como funciona en celulares)
+   RESPONSIVO: MÓVIL (<= 959px) - BOTÓN SIEMPRE VISIBLE EN EL BORDE
    ========================================================================== */
 @media (max-width: 959px) {
   .sidebar-edge-trigger {
@@ -231,6 +235,7 @@
     transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1),
       visibility 0.22s cubic-bezier(0.22, 1, 0.36, 1);
   }
+
   .home-sidebar-drawer.is-open .sidebar-backdrop {
     opacity: 1;
     visibility: visible;
@@ -240,62 +245,93 @@
     position: fixed;
     top: 0;
     left: 0;
-    width: 260px;
-    height: 100vh;
+    width: 72px;
+    height: 100dvh;
+    padding: 4.5rem 0.45rem 1.25rem 0.45rem;
     z-index: 1000;
     will-change: transform;
-    transform: translateX(-100%);
+    transform: translateX(calc(-100% + 6px));
+    border-right: none;
     transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-    box-shadow: var(--sb-shadow);
+    box-shadow: 2px 0 10px rgba(27, 13, 5, 0.18);
   }
+
+  .home-sidebar-drawer:not(.is-open) .app-sidebar::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 1.5px;
+    height: 100%;
+    pointer-events: none;
+    background: linear-gradient(
+      to bottom,
+      var(--sb-border, #c8a27a) 0%,
+      var(--sb-border, #c8a27a) calc(50% - 26px),
+      transparent calc(50% - 26px),
+      transparent calc(50% + 26px),
+      var(--sb-border, #c8a27a) calc(50% + 26px),
+      var(--sb-border, #c8a27a) 100%
+    );
+  }
+
   .home-sidebar-drawer.is-open .app-sidebar {
     transform: translateX(0);
+    border-right: 1.5px solid var(--sb-border, #c8a27a);
   }
 
   .home-sidebar-arrow-btn {
+    display: grid !important;
+    place-items: center;
     position: fixed;
     top: 50%;
-    left: 0;
-    z-index: 1001;
+    left: 6px;
+    z-index: 1005;
     transform: translateY(-50%);
-    width: 2rem;
-    height: 3.25rem;
-    min-width: 36px;
-    min-height: 48px;
+    width: 24px;
+    height: 52px;
+    padding: 0;
+    min-width: 24px;
+    min-height: 52px;
     touch-action: manipulation;
-    border: 1px solid var(--sb-border);
+    border: 1.5px solid var(--sb-border, #c8a27a);
     border-left: none;
     border-radius: 0 999px 999px 0;
-    background: var(--sb-bg);
-    color: var(--sb-text);
-    font-size: 1.35rem;
+    background-color: var(--sb-bg, #fbfaf7);
+    color: var(--sb-text, #3b1e0e);
+    font-size: 1.25rem;
     line-height: 1;
-    display: grid;
-    place-items: center;
     cursor: pointer;
-    box-shadow: 2px 0 12px rgba(74, 37, 17, 0.1);
-    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    box-shadow: 2px 0 10px rgba(27, 13, 5, 0.18);
+    transition: left 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.2s ease,
+      color 0.2s ease,
+      border-color 0.2s ease;
   }
+
+  .home-sidebar-drawer.is-open .home-sidebar-arrow-btn {
+    left: 72px;
+  }
+
   .home-sidebar-arrow-btn:active {
-    background: var(--sb-hover-bg);
-    color: var(--sb-hover-text);
-    border-color: var(--sb-hover-border);
+    background-color: var(--sb-hover-bg, #efe3cf);
+    color: var(--sb-hover-text, #2b170c);
+    border-color: var(--sb-hover-border, #c8a27a);
   }
 
   @media (hover: none) {
     .home-sidebar-arrow-btn:hover,
     .home-sidebar-arrow-btn:focus {
-      background: var(--sb-bg);
-      color: var(--sb-text);
-      border-color: var(--sb-border);
-      box-shadow: 2px 0 12px rgba(74, 37, 17, 0.1);
+      box-shadow: 2px 0 10px rgba(27, 13, 5, 0.18);
     }
+
     .sidebar-link:hover {
       background-color: transparent;
       color: var(--sb-text);
       border-color: transparent;
       transform: none;
     }
+
     .sidebar-link:focus {
       outline: 2px solid var(--color-button-primary);
       outline-offset: 2px;
@@ -303,28 +339,44 @@
   }
 
   .sidebar-logo-img {
-    width: 48px;
-    height: 48px;
+    display: none;
   }
+
+  .sidebar-mobile-home-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background-color: var(--sb-hover-bg, rgba(255, 255, 255, 0.08));
+    border: 1px solid var(--sb-border);
+  }
+
   .sidebar-link span {
-    display: block;
+    display: none;
   }
+
   .sidebar-link {
-    justify-content: flex-start;
-    padding: 0.95rem 1rem;
+    justify-content: center;
+    padding: 0.85rem 0;
   }
+
   .sidebar-locked-box {
     display: none;
   }
+
   .sidebar-compact-link {
     display: flex;
   }
+
   .sidebar-brand {
-    padding-bottom: 1rem;
-    margin-bottom: 1rem;
+    padding-bottom: 0.9rem;
+    margin-bottom: 0.9rem;
   }
+
   .sidebar-footer {
-    padding-top: 1rem;
+    padding-top: 0.9rem;
   }
 }
 
@@ -343,30 +395,27 @@
     max-width: 100%;
   }
 
-  /* Zona invisible en el borde izquierdo para activar al pasar el mouse */
   .sidebar-edge-trigger {
     position: fixed;
     top: 0;
     left: 0;
     width: 14px;
-    height: 100vh;
+    height: 100dvh;
     z-index: 1200;
     background: transparent;
     cursor: pointer;
   }
 
-  /* Contenedor flotante del drawer */
   .app-with-sidebar .home-sidebar-drawer {
     position: fixed;
     top: 0;
     left: 0;
     width: 0;
-    height: 100vh;
+    height: 100dvh;
     z-index: 1201;
     pointer-events: auto;
   }
 
-  /* Fondo oscuro al desplegar */
   .app-with-sidebar .sidebar-backdrop {
     position: fixed;
     inset: 0;
@@ -385,13 +434,12 @@
     pointer-events: auto;
   }
 
-  /* Barra lateral oculta a la izquierda */
   .app-with-sidebar .home-sidebar-drawer .app-sidebar {
     position: fixed;
     top: 0;
     left: 0;
     width: 280px;
-    height: 100vh;
+    height: 100dvh;
     margin: 0;
     background-color: var(--sb-bg);
     border-right: 1.5px solid var(--sb-border);
@@ -401,13 +449,11 @@
     transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  /* Barra lateral abierta */
   .app-with-sidebar .home-sidebar-drawer.is-open .app-sidebar,
   .app-with-sidebar.is-sidebar-open .app-sidebar {
     transform: translateX(0);
   }
 
-  /* Pestaña semicircular café oscuro pegada al borde izquierdo */
   .app-with-sidebar .home-sidebar-arrow-btn {
     position: fixed;
     left: 0;
@@ -442,12 +488,10 @@
     width: 28px;
   }
 
-  /* Al abrirse el menú, la pestaña se mueve al borde derecho del sidebar */
   .app-with-sidebar.is-sidebar-open .home-sidebar-arrow-btn {
     left: 280px;
   }
 
-  /* Asegura que textos y cuadro de sesión se vean completos al abrir */
   .app-with-sidebar .sidebar-link span {
     display: inline;
   }

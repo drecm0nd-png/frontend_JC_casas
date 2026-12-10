@@ -35,9 +35,11 @@ function Header() {
   const [showNotifications, setShowNotifications] = useState(false);
   const [tieneNotificaciones, setTieneNotificaciones] = useState(true);
   const notifRef = useRef(null);
+  const notifBtnRef = useRef(null);
 
   const [showProfile, setShowProfile] = useState(false);
   const profileRef = useRef(null);
+  const profileBtnRef = useRef(null);
 
   const isLoginPage = location.pathname === "/login";
   const currentPath = location.pathname;
@@ -50,9 +52,65 @@ function Header() {
   }, [location.pathname, location.hash, currentPath]);
 
   useEffect(() => {
+    setShowNotifications(false);
+    setShowProfile(false);
+  }, [location.pathname, location.search, location.hash]);
+
+  useEffect(() => {
+    if (!showNotifications && !showProfile) return;
+
+    const handleOutsidePointerDown = (event) => {
+      const target = event.target;
+
+      if (showNotifications) {
+        const insideNotifMenu =
+          notifRef.current && notifRef.current.contains(target);
+        const onNotifBtn =
+          notifBtnRef.current && notifBtnRef.current.contains(target);
+        const onNotifDropdownEl = target.closest?.(
+          ".notifications-dropdown-container"
+        );
+        if (!insideNotifMenu && !onNotifBtn && !onNotifDropdownEl) {
+          setShowNotifications(false);
+        }
+      }
+
+      if (showProfile) {
+        const insideProfileMenu =
+          profileRef.current && profileRef.current.contains(target);
+        const onProfileBtn =
+          profileBtnRef.current && profileBtnRef.current.contains(target);
+        const onProfileDropdownEl = target.closest?.(
+          ".profile-dropdown-container"
+        );
+        if (!insideProfileMenu && !onProfileBtn && !onProfileDropdownEl) {
+          setShowProfile(false);
+        }
+      }
+    };
+
+    document.addEventListener("pointerdown", handleOutsidePointerDown);
+    return () => {
+      document.removeEventListener("pointerdown", handleOutsidePointerDown);
+    };
+  }, [showNotifications, showProfile]);
+
+  useEffect(() => {
     const hashTargets = {
-      "/": ["#lp-portada", "#nosotros", "#menu", "#cobertura", "#preguntas-contacto"],
-      "/inicio": ["#lp-portada", "#nosotros", "#menu", "#cobertura", "#preguntas-contacto"],
+      "/": [
+        "#lp-portada",
+        "#nosotros",
+        "#menu",
+        "#cobertura",
+        "#preguntas-contacto",
+      ],
+      "/inicio": [
+        "#lp-portada",
+        "#nosotros",
+        "#menu",
+        "#cobertura",
+        "#preguntas-contacto",
+      ],
       "/menu": ["#almuerzo", "#bebidas", "#adicionales"],
     };
 
@@ -246,7 +304,8 @@ function Header() {
       if (element) {
         const headerOffset =
           document.querySelector(".header-wrapper")?.offsetHeight || 90;
-        const elementPosition = element.getBoundingClientRect().top + window.scrollY;
+        const elementPosition =
+          element.getBoundingClientRect().top + window.scrollY;
         window.scrollTo({
           top: Math.max(0, elementPosition - headerOffset - 12),
           behavior: "smooth",
@@ -264,7 +323,11 @@ function Header() {
           <Link
             to="/"
             className="header-brand-text"
-            onClick={closeMenu}
+            onClick={() => {
+              closeMenu();
+              setShowNotifications(false);
+              setShowProfile(false);
+            }}
             onMouseEnter={() => setShowBrandMessage(true)}
             onMouseLeave={() => setShowBrandMessage(false)}
           >
@@ -284,12 +347,14 @@ function Header() {
             style={{ position: "relative" }}
           >
             <button
+              ref={notifBtnRef}
               type="button"
               className="header-notification-btn"
               title="Notificaciones"
               aria-label="Notificaciones"
+              aria-expanded={showNotifications}
               onClick={() => {
-                setShowNotifications(!showNotifications);
+                setShowNotifications((prev) => !prev);
                 setShowProfile(false);
                 if (tieneNotificaciones) setTieneNotificaciones(false);
               }}
@@ -312,12 +377,14 @@ function Header() {
             style={{ position: "relative" }}
           >
             <button
+              ref={profileBtnRef}
               type="button"
               className="header-notification-btn"
               title="Perfil de Usuario"
               aria-label="Perfil de Usuario"
+              aria-expanded={showProfile}
               onClick={() => {
-                setShowProfile(!showProfile);
+                setShowProfile((prev) => !prev);
                 setShowNotifications(false);
               }}
             >

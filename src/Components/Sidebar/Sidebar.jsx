@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { NavLink, Link, useLocation } from "react-router-dom";
 import {
   FaUserGroup,
@@ -13,24 +14,50 @@ import { useAuth } from "../../Hooks/UseAuth.js";
 import Logo from "../../assets/img/logo.png";
 import "./Sidebar.css";
 
-export default function Sidebar({ onClose }) {
+export default function Sidebar({ isOpen, onClose }) {
   const { isAuthenticated } = useAuth();
   const { pathname } = useLocation();
   const isAuthRoute = pathname === "/login" || pathname === "/registro";
+  const sidebarRef = useRef(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleOutsideClick = (event) => {
+      if (window.innerWidth > 959) return;
+      const target = event.target;
+      if (
+        sidebarRef.current &&
+        !sidebarRef.current.contains(target) &&
+        !target.closest(".home-sidebar-arrow-btn")
+      ) {
+        if (onClose) onClose();
+      }
+    };
+
+    document.addEventListener("pointerdown", handleOutsideClick);
+    return () => {
+      document.removeEventListener("pointerdown", handleOutsideClick);
+    };
+  }, [isOpen, onClose]);
 
   const handleLinkClick = () => {
     if (onClose) onClose();
   };
 
   return (
-    <aside className="app-sidebar">
+    <aside ref={sidebarRef} className="app-sidebar">
       <Link
         to="/"
         className="sidebar-brand"
         title="Inicio"
+        aria-label="Inicio"
         onClick={handleLinkClick}
       >
         <img src={Logo} alt="Logo JC Casas" className="sidebar-logo-img" />
+        <span className="sidebar-mobile-home-icon" aria-hidden="true">
+          <FaHouse size={20} />
+        </span>
       </Link>
 
       {isAuthenticated ? (
@@ -99,20 +126,6 @@ export default function Sidebar({ onClose }) {
               <span>Iniciar sesión</span>
             </Link>
           </div>
-
-          <NavLink
-            to="/"
-            className={({ isActive }) =>
-              `sidebar-link sidebar-compact-link ${isActive ? "active" : ""}`
-            }
-            title="Inicio"
-            aria-label="Inicio"
-            onClick={handleLinkClick}
-            end
-          >
-            <FaHouse size={20} />
-            <span>Inicio</span>
-          </NavLink>
 
           <NavLink
             to="/login"
