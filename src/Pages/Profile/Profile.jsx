@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useProfileState } from "../../Hooks/useProfileState";
+import { useAuth } from "../../Hooks/UseAuth.js";
 import { ProfileIcon } from "./components/ProfileIcons";
 import ProfileMainSection from "./components/ProfileMainSection/ProfileMainSection";
 import ProfileSecuritySection from "./components/ProfileSecuritySection/ProfileSecuritySection";
@@ -12,13 +13,19 @@ const STORAGE_KEY = "jcasas_profile_v1";
 const VALID_TABS = ["perfil", "seguridad", "preferencias"];
 
 const DEFAULT_USER = {
-  name: "Andrés González",
-  email: "andres.gonzalez@correo.com",
-  phone: "+57 310 555 0194",
-  role: "Administrador",
+  name: "",
+  email: "",
+  phone: "",
+  role: "Cliente",
   avatar: null,
   banner: null,
 };
+
+function getRoleName(user) {
+  if (user?.roles?.includes("administrador")) return "Administrador";
+  if (user?.roles?.includes("cliente")) return "Cliente";
+  return "Usuario";
+}
 
 function normalizeTab(raw) {
   if (raw === "notificaciones") return "preferencias";
@@ -29,6 +36,7 @@ function normalizeTab(raw) {
 export default function Profile() {
   const location = useLocation();
   const hookState = useProfileState();
+  const { user } = useAuth();
 
   const saved = (() => {
     try {
@@ -70,7 +78,24 @@ export default function Profile() {
     ...DEFAULT_USER,
     ...(hookState.userData || {}),
     ...(saved?.userData || {}),
+    ...(user ? {
+      name: user.name || "",
+      email: user.email || "",
+      phone: user.phone || "",
+      role: getRoleName(user),
+    } : {}),
   }));
+
+  useEffect(() => {
+    if (!user) return;
+    setUserData((prev) => ({
+      ...prev,
+      name: user.name || "",
+      email: user.email || "",
+      phone: user.phone || "",
+      role: getRoleName(user),
+    }));
+  }, [user]);
 
   const [prefs, setPrefs] = useState(
     saved?.prefs ||

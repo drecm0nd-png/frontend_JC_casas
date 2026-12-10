@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../Hooks/UseAuth.js";
+import { Eye, EyeOff } from "lucide-react";
 import Button from "../../Components/Button/Button.jsx";
 import AuthTabs from "../../Components/Auth/AuthTabs/AuthTabs.jsx";
 import RecuperarContrasena from "./RecuperarContrasena.jsx";
@@ -11,44 +12,30 @@ function Login() {
   const location = useLocation();
   const { isAuthenticated, login } = useAuth();
   const destination = location.state?.from?.pathname ?? "/";
-
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(location.state?.registroExitoso ? location.state.email ?? "" : "");
   const [contrasena, setContrasena] = useState("");
   const [mostrarContrasena, setMostrarContrasena] = useState(false);
   const [shakeBtn, setShakeBtn] = useState(false);
-
-  // Estado para la modal
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  if (isAuthenticated) {
-    return <Navigate to={destination} replace />;
-  }
+  if (isAuthenticated) return <Navigate to={destination} replace />;
 
-  const verContrasena = () => {
-    setMostrarContrasena((prevState) => !prevState);
-  };
-
-  // Validación temporal para desarrollo frontend (acepta cualquier credencial no vacía)
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
-
-    if (email.trim() !== "" && contrasena.trim() !== "") {
-      const userName = email.split("@")[0];
-      const name = userName.trim() || "Usuario de demostración";
-
-      setShakeBtn(false);
-      login({ name, email: email.trim() });
+    setError("");
+    setIsSubmitting(true);
+    try {
+      await login(email.trim(), contrasena);
       navigate(destination, { replace: true });
-    } else {
+    } catch (requestError) {
+      setError(requestError.message || "No fue posible iniciar sesión.");
       setShakeBtn(true);
       setTimeout(() => setShakeBtn(false), 500);
+    } finally {
+      setIsSubmitting(false);
     }
-  };
-
-  // Acceso directo simulado para el botón de Google
-  const handleGoogleLogin = () => {
-    login({ name: "Usuario Google", email: "usuario.google@ejemplo.com" });
-    navigate(destination, { replace: true });
   };
 
   return (
@@ -57,156 +44,53 @@ function Login() {
         <div className="login-form-section">
           <div className="form-wrapper">
             <header className="login-header">
-              <img
-                className="brand-logo"
-                src="/src/assets/img/logo.png"
-                alt="Logo Restaurante JCasas"
-              />
+              <img className="brand-logo" src="/src/assets/img/logo.png" alt="Logo Restaurante JCasas" />
               <h1 className="brand-title">JCasas</h1>
-              <p className="brand-subtitle">
-                Ingresa para pedir tus platos favoritos
-              </p>
+              <p className="brand-subtitle">Ingresa para pedir tus platos favoritos</p>
             </header>
-
-            <AuthTabs
-              activeTab="login"
-              onTabChange={(tab) => {
-                if (tab === "register") navigate("/registro");
-              }}
-            />
-
-            <form className="form-wrapper" onSubmit={handleSubmit}>
+            <AuthTabs activeTab="login" onTabChange={(tab) => tab === "register" && navigate("/registro")} />
+            {location.state?.registroExitoso && (
+              <p className="auth-feedback auth-feedback--success" role="status">
+                Tu cuenta fue creada. Inicia sesión con tu correo y contraseña.
+              </p>
+            )}
+            <form className="form-wrapper login-form" onSubmit={handleSubmit}>
               <div className="form-group">
-                <label className="form-label" htmlFor="email-input">
-                  Correo electrónico
-                </label>
+                <label className="form-label" htmlFor="email-input">Correo electrónico</label>
                 <div className="input-box">
                   <div className="input-content-left">
-                    <img
-                      src="/src/assets/icons/mail.png"
-                      alt="Email"
-                      className="field-icon"
-                    />
-                    <input
-                      id="email-input"
-                      type="email"
-                      className="input-field"
-                      placeholder="carlos@ejemplo.com"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      required
-                    />
+                    <img src="/src/assets/icons/mail.png" alt="" className="field-icon" />
+                    <input id="email-input" type="email" className="input-field" placeholder="correo@ejemplo.com" value={email} onChange={(event) => setEmail(event.target.value)} maxLength={250} autoComplete="username" autoCapitalize="none" spellCheck="false" required />
                   </div>
                 </div>
               </div>
-
               <div className="form-group">
-                <label className="form-label" htmlFor="password-input">
-                  Contraseña
-                </label>
-                <div className="input-box">
+                <label className="form-label" htmlFor="password-input">Contraseña</label>
+                <div className="input-box password-input-box">
                   <div className="input-content-left">
-                    <img
-                      src="/src/assets/icons/icons8-candado-24.png"
-                      alt="Candado"
-                      className="field-icon"
-                    />
-                    <input
-                      id="password-input"
-                      type={mostrarContrasena ? "text" : "password"}
-                      className="input-field password-dots"
-                      placeholder={
-                        mostrarContrasena ? "Tu contraseña" : "••••••••"
-                      }
-                      value={contrasena}
-                      onChange={(e) => setContrasena(e.target.value)}
-                      required
-                    />
+                    <img src="/src/assets/icons/icons8-candado-24.png" alt="" className="field-icon" />
+                    <input id="password-input" type={mostrarContrasena ? "text" : "password"} className="input-field password-dots password-input" placeholder="••••••••" value={contrasena} onChange={(event) => setContrasena(event.target.value)} autoComplete="current-password" maxLength={128} required />
                   </div>
-
-                  <button
-                    type="button"
-                    className="icon-button"
-                    aria-label={
-                      mostrarContrasena
-                        ? "Ocultar contraseña"
-                        : "Mostrar contraseña"
-                    }
-                    onClick={verContrasena}
-                  >
-                    <img
-                      src={
-                        mostrarContrasena
-                          ? "/src/assets/icons/visibility_24dp_000000_FILL0_wght400_GRAD0_opsz24.png"
-                          : "/src/assets/icons/visibility_off_24dp_000000_FILL0_wght400_GRAD0_opsz24 (1).png"
-                      }
-                      alt="Icono visibilidad"
-                      className="field-icon"
-                    />
+                  <button type="button" className="password-visibility-button" aria-label={mostrarContrasena ? "Ocultar contraseña" : "Mostrar contraseña"} aria-pressed={mostrarContrasena} onClick={() => setMostrarContrasena((visible) => !visible)}>
+                    {mostrarContrasena ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
                   </button>
                 </div>
               </div>
-
-              {/* Enlace que activa la modal */}
               <div className="forgot-password-container">
-                <button
-                  type="button"
-                  className="forgot-password-link"
-                  onClick={() => setIsModalOpen(true)}
-                  style={{
-                    background: "none",
-                    border: "none",
-                    padding: 0,
-                    cursor: "pointer",
-                  }}
-                >
-                  ¿Olvidaste tu contraseña?
-                </button>
+                <button type="button" className="forgot-password-link" onClick={() => setIsModalOpen(true)}>¿Olvidaste tu contraseña?</button>
               </div>
-
-              <Button
-                type="submit"
-                className={`btn-submit ${shakeBtn ? "btn-shake" : ""}`}
-              >
-                Ingresar
+              {error && <p className="auth-feedback auth-feedback--error" role="alert">{error}</p>}
+              <Button type="submit" className={`btn-submit ${shakeBtn ? "btn-shake" : ""}`} disabled={isSubmitting}>
+                {isSubmitting ? "Ingresando..." : "Ingresar"}
               </Button>
             </form>
-
-            <div className="divider-container">
-              <div className="divider-line" />
-              <span className="divider-text">O continúa con</span>
-              <div className="divider-line" />
-            </div>
-
-            <button
-              type="button"
-              className="btn-google"
-              onClick={handleGoogleLogin}
-            >
-              <img
-                className="field-icon"
-                src="/src/assets/icons/Icon (1).png"
-                alt="Google"
-              />
-              <span>Continuar con Google</span>
-            </button>
           </div>
         </div>
-
         <div className="login-image-section">
-          <img
-            className="login-bg-image"
-            src="/src/assets/img/imagen_registro.png"
-            alt="Interior del Restaurante"
-          />
+          <img className="login-bg-image" src="/src/assets/img/imagen_registro.png" alt="Interior del Restaurante" />
         </div>
       </div>
-
-      {/* Renderizado de la modal */}
-      <RecuperarContrasena
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-      />
+      <RecuperarContrasena isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
     </div>
   );
 }

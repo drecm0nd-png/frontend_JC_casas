@@ -1,5 +1,20 @@
 @import "../../Styles/Variables.css";
 
+.auth-feedback {
+  width: 100%;
+  margin: 0.25rem 0;
+  font-size: 0.92rem;
+  color: var(--color-header);
+}
+
+.login-form-section .auth-feedback--success {
+  padding: 0.7rem 0.85rem;
+  border: 1px solid #a8cfad;
+  border-radius: 0.65rem;
+  background: #eff8f0;
+  color: #245b2c;
+}
+
 /* Contenedor Principal: altura exacta de la pantalla sin scroll */
 .login-container {
   height: 100vh;
@@ -178,6 +193,66 @@
   color: var(--color-text);
 }
 
+.login-form .input-field {
+  font-family: var(--font-family-base) !important;
+}
+
+.login-form .password-input-box {
+  position: relative;
+  background-color: #f8f1e5;
+}
+
+.login-form .password-input {
+  background-color: #fffdf9;
+  padding-right: 2.5rem;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+  letter-spacing: 0.08em;
+}
+
+.login-form input[type="password"],
+.login-form input[type="password"]::placeholder,
+.login-form .password-input::placeholder,
+.login-form .input-field::placeholder {
+  font-family: var(--font-family-base) !important;
+}
+
+.login-form .password-visibility-button {
+  position: absolute;
+  right: 1.3rem;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: color 160ms ease, background-color 160ms ease;
+}
+
+.login-form .password-visibility-button svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  stroke-width: 1.8;
+}
+
+.login-form .password-visibility-button:hover {
+  color: var(--color-accent);
+  background: var(--color-card);
+}
+
+.login-form .password-visibility-button:focus-visible {
+  outline: 2px solid var(--color-button-primary);
+  outline-offset: 2px;
+}
+
 .input-box {
   display: flex;
   align-items: center;
@@ -247,12 +322,23 @@
 .forgot-password-link {
   font-size: 0.95rem;
   font-weight: 600;
-  color: var(--color-text);
+  color: var(--color-accent);
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-family: var(--font-family-base);
   text-decoration: none;
+  cursor: pointer;
 }
 
 .forgot-password-link:hover {
   text-decoration: underline;
+}
+
+[data-theme="dark"] .login-form .forgot-password-link,
+.dark-mode .login-form .forgot-password-link {
+  color: var(--color-accent);
+  background: transparent;
 }
 
 .btn-submit {
@@ -307,29 +393,8 @@
 }
 
 /* ==========================================
-    Botón OAuth (Google)
+    Botón OAuth retirado)
    ========================================== */
-.btn-google {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-  padding: 0.85rem;
-  background-color: #4a2511;
-  border: 1px solid #4a2511;
-  border-radius: 0.85rem;
-  font-size: 1.05rem;
-  font-weight: 600;
-  color: #ffffff;
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-}
-
-.btn-google:hover {
-  background-color: #6b381b;
-}
-
 /* ==========================================
     Modo Oscuro: textos blancos y campos beige
    ========================================== */
@@ -369,18 +434,14 @@
 [data-theme="dark"] .tab-button.active,
 .dark-mode .tab-button.active,
 [data-theme="dark"] .btn-submit,
-.dark-mode .btn-submit,
-[data-theme="dark"] .btn-google,
-.dark-mode .btn-google {
+.dark-mode .btn-submit {
   background-color: #382213 !important;
   border-color: #9e6c43;
   color: #ffffff !important;
 }
 
 [data-theme="dark"] .btn-submit:hover,
-.dark-mode .btn-submit:hover,
-[data-theme="dark"] .btn-google:hover,
-.dark-mode .btn-google:hover {
+.dark-mode .btn-submit:hover {
   background-color: #5c3b24 !important;
 }
 
@@ -530,11 +591,6 @@
     padding: 0 0.75rem;
   }
 
-  .btn-google {
-    padding: 0.75rem;
-    font-size: 1rem;
-    gap: 0.6rem;
-  }
 }
 
 /* ==========================================
@@ -580,8 +636,7 @@
 
   .brand-subtitle,
   .tab-button,
-  .input-field,
-  .btn-google {
+  .input-field {
     font-size: 0.95rem;
   }
 
@@ -600,5 +655,48 @@
   100% {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+.login-form .input-box:focus-within {
+  border-color: var(--color-button-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-button-primary) 22%, transparent);
+}
+
+.login-form .icon-button:focus-visible,
+.login-form .forgot-password-link:focus-visible,
+.login-form .btn-submit:focus-visible {
+  outline: 3px solid var(--color-button-primary);
+  outline-offset: 3px;
+}
+
+.login-form .btn-submit:disabled {
+  cursor: wait;
+  opacity: 0.72 !important;
+}
+
+[data-theme="dark"] .login-form .password-input-box,
+.dark-mode .login-form .password-input-box {
+  background-color: #f8f1e5;
+}
+
+[data-theme="dark"] .login-form .password-input,
+.dark-mode .login-form .password-input {
+  background-color: #fffdf9;
+  color: var(--color-auth-text);
+  font-family: var(--font-family-base) !important;
+}
+
+.login-form .auth-feedback--error {
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--color-stroke);
+  border-radius: 0.65rem;
+  background: var(--color-card);
+  color: var(--color-accent);
+}
+
+@media (max-width: 768px) {
+  .login-form {
+    gap: 0.8rem;
   }
 }

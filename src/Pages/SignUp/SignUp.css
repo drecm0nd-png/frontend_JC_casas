@@ -1,5 +1,13 @@
 @import "../../Styles/Variables.css";
 
+.auth-feedback {
+  width: 100%;
+  margin: 0.25rem 0;
+  font-size: 0.92rem;
+  color: var(--color-header);
+  font-family: var(--font-family-base);
+}
+
 /* ==========================================
     Estructura Principal y Layout (Mismas medidas que Login)
    ========================================== */
@@ -341,7 +349,8 @@
 .signup-form-section .btn-submit:disabled {
   background-color: #4a2511 !important;
   color: #ffffff !important;
-  opacity: 1 !important;
+  opacity: 0.72 !important;
+  cursor: not-allowed;
 }
 
 .btn-shake {
@@ -377,29 +386,8 @@
 }
 
 /* ==========================================
-    Botón OAuth (Google - Mismas medidas de Login)
+    Botón OAuth retirado - Mismas medidas de Login)
    ========================================== */
-.signup-form-section .btn-google {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-  padding: 0.85rem;
-  background-color: #4a2511;
-  border: 1px solid #4a2511;
-  border-radius: 0.85rem;
-  font-size: 1.05rem;
-  font-weight: 600;
-  color: #ffffff;
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-}
-
-.signup-form-section .btn-google:hover {
-  background-color: #6b381b;
-}
-
 /* ==========================================
     Modal Emergente (Términos y Condiciones)
    ========================================== */
@@ -654,8 +642,6 @@
 .dark-mode .signup-form-section .tab-button.active,
 [data-theme="dark"] .signup-form-section .btn-submit,
 .dark-mode .signup-form-section .btn-submit,
-[data-theme="dark"] .signup-form-section .btn-google,
-.dark-mode .signup-form-section .btn-google,
 [data-theme="dark"] .btn-modal-accept,
 .dark-mode .btn-modal-accept {
   background-color: #382213 !important;
@@ -665,8 +651,6 @@
 
 [data-theme="dark"] .signup-form-section .btn-submit:hover,
 .dark-mode .signup-form-section .btn-submit:hover,
-[data-theme="dark"] .signup-form-section .btn-google:hover,
-.dark-mode .signup-form-section .btn-google:hover,
 [data-theme="dark"] .btn-modal-accept:hover,
 .dark-mode .btn-modal-accept:hover {
   background-color: #5c3b24 !important;
@@ -813,20 +797,6 @@
     font-size: 1rem;
   }
 
-  .signup-form-section .divider-container {
-    margin: 0.12rem 0;
-  }
-
-  .signup-form-section .divider-text {
-    font-size: 0.9rem;
-    padding: 0 0.75rem;
-  }
-
-  .signup-form-section .btn-google {
-    padding: 0.66rem;
-    font-size: 0.95rem;
-    gap: 0.6rem;
-  }
 }
 
 /* ==========================================
@@ -885,8 +855,7 @@
 
   .signup-header .brand-subtitle,
   .signup-form-section .tab-button,
-  .signup-form-section .input-field,
-  .signup-form-section .btn-google {
+  .signup-form-section .input-field {
     font-size: 0.95rem;
   }
 
@@ -923,4 +892,183 @@
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+.signup-form-section .signup-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  width: 100%;
+}
+
+.signup-form-section .form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+  width: 100%;
+}
+
+.signup-form-section .field-help {
+  color: var(--color-text-muted);
+  font-size: 0.82rem;
+  font-weight: var(--font-weight-regular);
+  font-family: var(--font-family-base);
+}
+
+.signup-form-section .phone-fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.signup-form-section .phone-segments {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+}
+
+.signup-form-section .phone-segment {
+  min-width: 0;
+  min-height: 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--color-stroke);
+  border-radius: 0.85rem;
+  background: var(--color-card);
+  color: var(--color-text);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+  text-align: center;
+}
+
+.signup-form-section .input-box:focus-within,
+.signup-form-section .phone-segment:focus-visible,
+.signup-form-section .password-visibility-button:focus-visible,
+.signup-form-section .btn-submit:focus-visible {
+  outline: 3px solid var(--color-button-primary);
+  outline-offset: 2px;
+}
+
+.signup-form-section .phone-segment {
+  background: var(--color-auth-surface);
+  outline-color: var(--color-button-primary);
+}
+
+.signup-form-section .password-input-box {
+  position: relative;
+  background-color: #f8f1e5;
+}
+
+.signup-form-section .password-input {
+  background-color: #fffdf9;
+  padding-right: 2.5rem;
+  color: var(--color-auth-text);
+  font-family: var(--font-family-base) !important;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+}
+
+.signup-form-section .password-input::placeholder {
+  font-family: var(--font-family-base) !important;
+}
+
+.signup-form-section .field-help {
+  display: block;
+  margin-top: 0.2rem;
+}
+
+.signup-form-section .input-box .password-visibility-button {
+  position: absolute;
+  right: 1.3rem;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1;
+  flex: 0 0 auto;
+  border: 0;
+  padding: 0.35rem;
+  background: transparent;
+  width: 2rem;
+  height: 2rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--color-text-muted);
+  font-family: var(--font-family-base);
+  cursor: pointer;
+  transition: color 160ms ease, background-color 160ms ease;
+}
+
+.signup-form-section .password-visibility-button svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  stroke-width: 1.8;
+}
+
+.signup-form-section .password-visibility-button:hover {
+  color: var(--color-accent);
+  background: var(--color-card);
+}
+
+.signup-form-section .password-strength {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.3rem;
+  margin-top: 0.4rem;
+}
+
+.signup-form-section .password-strength span {
+  height: 0.25rem;
+  border-radius: 99px;
+  background: var(--color-stroke);
+}
+
+.signup-form-section .password-strength span.is-active {
+  background: var(--color-button-primary);
+}
+
+.signup-form-section .field-help--error {
+  color: var(--color-accent);
+  font-family: var(--font-family-base);
+}
+
+.signup-form-section .auth-feedback--error {
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--color-stroke);
+  border-radius: 0.65rem;
+  background: var(--color-card);
+  color: var(--color-accent);
+}
+
+@media (max-width: 768px) {
+  .signup-form-section .form-row {
+    grid-template-columns: 1fr;
+    gap: 0.7rem;
+  }
+
+  .signup-form-section .signup-form {
+    gap: 0.8rem;
+  }
+
+  .signup-form-section .phone-segments {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.4rem;
+  }
+}
+
+[data-theme="dark"] .signup-form-section .password-input-box,
+.dark-mode .signup-form-section .password-input-box {
+  background-color: #d9c5a7;
+}
+
+[data-theme="dark"] .signup-form-section .password-input,
+.dark-mode .signup-form-section .password-input {
+  background-color: #fffdf9;
+  color: var(--color-auth-text);
+  font-family: var(--font-family-base) !important;
 }

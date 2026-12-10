@@ -103,10 +103,10 @@ export default function ProfileMainSection({
     return () => observer.disconnect();
   }, []);
 
-  const name = userData?.name || "Camila Herrera";
-  const email = userData?.email || "camila.herrera@correo.com";
-  const phone = userData?.phone || "+57 312 480 9210";
-  const role = userData?.role || "Operadora";
+  const name = userData?.name || "—";
+  const email = userData?.email || "—";
+  const phone = userData?.phone || "—";
+  const role = userData?.role || "Cliente";
 
   const bannerSrc =
     userData?.banner || (isDark ? DARK_BANNER_SVG : LIGHT_BANNER_SVG);

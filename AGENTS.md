@@ -18,8 +18,9 @@
 
 ## State & Data
 
-- Frontend-only, no backend. `src/Services/Api.js`, `AuthService.js`, `UserService.js`, `src/Hooks/UseFetch.js` are empty stubs — no fetch/axios/env config.
-- Auth: in-memory only (`src/Context/AuthProvider.jsx` + `AuthContext.jsx`, `useState`). Login accepts any non-empty email + password (`src/Pages/Login/Login.jsx:33`). `useAuth` (`src/Hooks/UseAuth.js`) throws if used outside `AuthProvider`.
+- Auth local integrada con Django: `src/Services/Api.js`, `AuthService.js`, `UserService.js` llaman `/api/v1`; Vite proxy usa `VITE_BACKEND_URL`. Registro crea la cuenta y redirige a `/login`; la persona debe autenticarse por separado.
+- `AuthProvider` conserva access/refresh únicamente en `sessionStorage`, rota refresh al restaurar la sesión y consulta `/usuarios/me`. `Api.js` también intenta renovar una vez ante `401` en rutas protegidas. Nunca persistir contraseñas en navegador. Google Auth no forma parte del flujo.
+- `useAuth` (`src/Hooks/UseAuth.js`) lanza error si se usa fuera de `AuthProvider`.
 - Carro state (`src/Hooks/useCarState.js`): fully hardcoded (`INITIAL_ITEMS`, `INITIAL_PENDING`, `INITIAL_HISTORY`); does not sync with backend or LunchBuilder. Payment confirmation/cancellation use `alert()`.
 - localStorage persistence:
   - Theme/config under `jcasas:config_state` (`src/Hooks/useConfigState.js`, aliased as `useSettings`). Applied via `dark-mode` class + `data-theme` on `<html>` in `App.jsx:39-54` and `useConfigState` effect. Note `index.html:12` also reads a separate `theme` key on load.
@@ -29,7 +30,19 @@
 ## Assets & Gotchas
 
 - `Login` and `SignUp` use literal `/src/assets/...` paths (no `import`). Vite does **not** hash these → **404 in production** outside of dev. Prefer proper `import` or files under `public/`.
-- `index.html:6` references `/favicon.svg` (missing) and loads Roboto via Google Fonts (requires network at runtime).
+- `index.html:6` references `/favicon.svg` (missing) and loads Roboto via Google Fonts (requires network at runtime). Google Fonts y Google Maps son usos visuales/funcionales independientes del inicio de sesión.
+
+## Usuarios y autenticación: continuidad 2026-12
+
+- Estado, archivos principales y pendientes de la próxima sesión: `docs/usuarios-autenticacion.md`.
+- Backend hermano: `../JCasas_bd`. Contratos y configuración compartida en `../JCasas_bd/docs/integracion-frontend.md`; contrato detallado en `../JCasas_bd/docs/api.md`.
+- En desarrollo, `VITE_API_URL` vacío usa `/api/v1` a través del proxy Vite y `VITE_BACKEND_URL` apunta al backend (por defecto `http://127.0.0.1:8000`).
+- Flujo vigente: registro con nombres, apellidos, correo, contraseña y teléfono obligatorio; el teléfono se muestra `3 / 3 / 4` y se envían 10 dígitos concatenados sin `+57`. Contraseñas nuevas requieren 15 caracteres y confirmación. Al terminar, registro va a `/login`, prellena el correo y no crea una sesión.
+- Login local entrega JWT. `AuthProvider` conserva access/refresh en `sessionStorage`, restaura sesión con refresh y carga `/usuarios/me`. No persistir contraseñas.
+- El desplegable de perfil muestra el nombre, correo e inicial del usuario autenticado; solo mantiene el botón “Ver perfil”, que lleva a `/perfil`. El perfil consume del usuario autenticado nombre, correo, teléfono y rol. La foto/banner y preferencias siguen siendo locales.
+- Las acciones de editar datos, cambiar correo/contraseña, preferencias, recuperar contraseña, 2FA, sesiones y eliminación de cuenta aún no están integradas de punta a punta. Aunque hay funciones en `src/Services/UserService.js`, hay que conectarlas a UI y revisar respuestas/errores. El cierre de sesión en el modal del perfil también debe invocar `logout()` real.
+- Próxima sesión: (1) comprobar con `showmigrations usuarios` y aplicar migraciones pendientes en la base de desarrollo; (2) verificar registro → login requerido → sesión y perfil del usuario real; (3) conectar edición de nombre/teléfono, correo con contraseña actual, y cambio de contraseña con invalidación/renovación de sesión; (4) conectar preferencias a `/usuarios/me/preferencias`; (5) decidir/implementar recuperación de contraseña en backend y frontend; (6) retirar o etiquetar controles de perfil que todavía sean simulados; (7) revisar pruebas de seguridad, throttling, CORS, expiración/rotación JWT y comportamiento de errores.
+- Google Sign-In/Sign-Up se retiró por decisión del usuario. No volver a agregar OAuth, botones ni variables de Google hasta solicitud explícita.
 
 
 

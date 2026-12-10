@@ -1,10 +1,11 @@
 import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { FaRepeat, FaUserPlus } from "react-icons/fa6";
+import { useAuth } from "../../Hooks/UseAuth.js";
 import "./ProfileDropdown.css";
 
 function ProfileDropdown({ isOpen, onClose }) {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const dropdownRef = useRef(null);
 
   useEffect(() => {
@@ -31,42 +32,22 @@ function ProfileDropdown({ isOpen, onClose }) {
     navigate("/perfil");
   };
 
-  const handleGoToLogin = () => {
-    onClose?.();
-    navigate("/login");
-  };
+  const nombre = user?.name || "Mi cuenta";
+  const correo = user?.email || "";
+  const inicial = nombre.trim().charAt(0).toLocaleUpperCase("es") || "U";
+  const rol = user?.roles?.includes("administrador") ? "ADMINISTRADOR" : "CLIENTE";
 
   return (
     <div className="profile-dropdown" ref={dropdownRef}>
       <div className="profile-dropdown-header">
         <div className="profile-avatar-circle">
-          <span>A</span>
+          <span>{inicial}</span>
         </div>
         <div className="profile-user-info">
-          <p className="profile-user-name">Alejandro Martínez</p>
-          <p className="profile-user-email">alejandro.martinez@correo-ejemp...</p>
-          <span className="profile-role-badge">CLIENTE</span>
+          <p className="profile-user-name">{nombre}</p>
+          <p className="profile-user-email">{correo}</p>
+          <span className="profile-role-badge">{rol}</span>
         </div>
-      </div>
-
-      <div className="profile-dropdown-actions">
-        <button
-          type="button"
-          className="profile-action-item"
-          onClick={handleGoToLogin}
-        >
-          <FaRepeat size={15} />
-          <span>Cambiar cuenta</span>
-        </button>
-
-        <button
-          type="button"
-          className="profile-action-item"
-          onClick={handleGoToLogin}
-        >
-          <FaUserPlus size={15} />
-          <span>Agregar cuenta</span>
-        </button>
       </div>
 
       <div className="profile-dropdown-footer">
@@ -75,7 +56,7 @@ function ProfileDropdown({ isOpen, onClose }) {
           className="profile-full-link"
           onClick={handleGoToProfile}
         >
-          Ver perfil completo
+          Ver perfil
         </button>
       </div>
     </div>

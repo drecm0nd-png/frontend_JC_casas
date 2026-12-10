@@ -18,7 +18,7 @@ const PUBLIC_UNAUTH_ROUTES = new Set([
 export default function App() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isLoading } = useAuth();
 
   const isAuthPage = pathname === "/login" || pathname === "/registro";
 
@@ -34,10 +34,10 @@ export default function App() {
 
   // Protección de rutas privadas
   useEffect(() => {
-    if (!isAuthenticated && !PUBLIC_UNAUTH_ROUTES.has(pathname)) {
+    if (!isLoading && !isAuthenticated && !PUBLIC_UNAUTH_ROUTES.has(pathname)) {
       navigate("/", { replace: true });
     }
-  }, [isAuthenticated, pathname, navigate]);
+  }, [isAuthenticated, isLoading, pathname, navigate]);
 
   // Sincronización global del modo oscuro
   useEffect(() => {
