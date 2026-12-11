@@ -1,0 +1,318 @@
+/* src/Pages/Profile/Profile.css */
+.cfg {
+  width: 100%;
+  min-height: calc(100dvh - 8rem);
+  min-width: 0;
+  max-width: 100%;
+  background-color: var(--color-background);
+  color: var(--color-text);
+  font-family: var(--font-family-base);
+  display: flex;
+  flex-direction: column;
+  overflow-x: clip;
+  box-sizing: border-box;
+}
+
+@keyframes cfgFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cfgPanelEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.cfg-section-head {
+  width: 100%;
+  box-sizing: border-box;
+  border-bottom: 1.5px solid var(--color-stroke);
+  padding-bottom: 1rem;
+  margin-bottom: 0.25rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 1rem;
+  animation: cfgFadeUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cfg-head-kicker {
+  display: block;
+  font-size: var(--font-size-caption, 0.75rem);
+  color: var(--color-primary);
+  font-weight: var(--font-weight-bold, 700);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.cfg-head-title {
+  margin: 0.25rem 0 0.3rem;
+  color: var(--color-text);
+  font-size: var(--font-size-section-title, 2rem);
+  font-weight: var(--font-weight-bold, 700);
+  line-height: var(--line-height-tight, 1.2);
+}
+
+.cfg-head-desc {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small, 0.875rem);
+}
+
+.cfg-head-badge {
+  background-color: var(--color-badge-bg);
+  color: var(--color-primary);
+  border: 1px solid var(--color-stroke);
+  padding: 0.45rem 0.9rem;
+  border-radius: 10px;
+  font-size: var(--font-size-small, 0.875rem);
+  font-weight: var(--font-weight-bold, 700);
+}
+
+.cfg-layout {
+  width: 100%;
+  min-width: 0;
+  flex: 1 0 auto;
+  padding: var(--page-padding, 2rem);
+  box-sizing: border-box;
+}
+
+.cfg-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--component-gap, 1.5rem);
+  width: 100%;
+  min-width: 0;
+  animation: cfgPanelEnter 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cfg-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--component-gap, 1.5rem);
+  width: 100%;
+  min-width: 0;
+}
+
+.cfg-section > *:nth-child(2) {
+  animation: cfgFadeUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+}
+
+.cfg-section > *:nth-child(3) {
+  animation: cfgFadeUp 0.46s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+}
+
+.cfg-inline-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.cfg-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.95rem 0;
+  border-bottom: 1px solid var(--color-stroke);
+}
+
+.cfg-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.cfg-row:first-child {
+  padding-top: 0;
+}
+
+.cfg-row-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.cfg-row-title {
+  font-size: var(--font-size-body, 1rem);
+  font-weight: var(--font-weight-bold, 700);
+  color: var(--color-text);
+}
+
+.cfg-row-desc {
+  margin: 0;
+  font-size: var(--font-size-small, 0.875rem);
+  color: var(--color-text-muted);
+}
+
+.cfg-row-control {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color-text);
+  font-size: var(--font-size-small, 0.875rem);
+  flex-shrink: 0;
+}
+
+.cfg-switch {
+  position: relative;
+  width: 3rem;
+  height: 1.65rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-stroke);
+  background-color: var(--color-card);
+  cursor: pointer;
+  padding: 0;
+  flex: none;
+  transition: background-color 0.22s ease, border-color 0.22s ease;
+}
+
+.cfg-switch.is-on {
+  background-color: var(--color-switch-active);
+  border-color: var(--color-switch-active);
+}
+
+.cfg-switch-knob {
+  position: absolute;
+  top: 50%;
+  left: 0.2rem;
+  width: 1.2rem;
+  height: 1.2rem;
+  border-radius: 50%;
+  transform: translateY(-50%);
+  background-color: var(--color-text-muted);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+}
+
+.cfg-switch.is-on .cfg-switch-knob {
+  transform: translate(1.35rem, -50%);
+  background-color: var(--color-switch-knob-active);
+}
+
+.cfg-btn-save {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.6rem 1.15rem;
+  border-radius: 12px;
+  border: none;
+  background-color: var(--color-button-primary);
+  color: var(--color-button-text);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-small, 0.875rem);
+  font-weight: var(--font-weight-bold, 700);
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.16s ease;
+}
+
+.cfg-btn-save:hover:not(:disabled) {
+  background-color: var(--color-primary-hover);
+  transform: translateY(-1px);
+}
+
+.cfg-btn-save:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.cfg-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.6rem 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--color-stroke);
+  background-color: var(--color-card);
+  color: var(--color-text);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-small, 0.875rem);
+  font-weight: var(--font-weight-medium, 500);
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, transform 0.16s ease;
+}
+
+.cfg-btn-ghost:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  transform: translateY(-1px);
+}
+
+.cfg-btn-danger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.6rem 1.1rem;
+  border-radius: 12px;
+  border: 1px solid var(--color-primary-hover);
+  background-color: var(--color-surface);
+  color: var(--color-primary-hover);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-small, 0.875rem);
+  font-weight: var(--font-weight-bold, 700);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.16s ease;
+}
+
+.cfg-btn-danger:hover {
+  background-color: var(--color-primary-hover);
+  color: var(--color-button-text);
+  transform: translateY(-1px);
+}
+
+.cfg-toast {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 150;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.8rem 1.15rem;
+  border-radius: 14px;
+  background-color: var(--color-button-primary);
+  color: var(--color-button-text);
+  font-size: var(--font-size-small, 0.875rem);
+  font-weight: var(--font-weight-bold, 700);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+  animation: cfgFadeUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cfg-toast.is-error {
+  background-color: var(--color-primary-hover);
+  color: var(--color-button-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cfg-section-head,
+  .cfg-panel,
+  .cfg-section > *,
+  .cfg-toast {
+    animation: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .cfg-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .cfg-row-control {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
