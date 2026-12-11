@@ -341,61 +341,65 @@ function Header() {
         </div>
 
         <div className="header-right-group">
-          <div
-            className="notification-wrapper-container"
-            ref={notifRef}
-            style={{ position: "relative" }}
-          >
-            <button
-              ref={notifBtnRef}
-              type="button"
-              className="header-notification-btn"
-              title="Notificaciones"
-              aria-label="Notificaciones"
-              aria-expanded={showNotifications}
-              onClick={() => {
-                setShowNotifications((prev) => !prev);
-                setShowProfile(false);
-                if (tieneNotificaciones) setTieneNotificaciones(false);
-              }}
-            >
-              <FaBell size={16} />
-              {tieneNotificaciones && (
-                <span className="notification-badge-dot"></span>
-              )}
-            </button>
+          {isAuthenticated && (
+            <>
+              <div
+                className="notification-wrapper-container"
+                ref={notifRef}
+                style={{ position: "relative" }}
+              >
+                <button
+                  ref={notifBtnRef}
+                  type="button"
+                  className="header-notification-btn"
+                  title="Notificaciones"
+                  aria-label="Notificaciones"
+                  aria-expanded={showNotifications}
+                  onClick={() => {
+                    setShowNotifications((prev) => !prev);
+                    setShowProfile(false);
+                    if (tieneNotificaciones) setTieneNotificaciones(false);
+                  }}
+                >
+                  <FaBell size={16} />
+                  {tieneNotificaciones && (
+                    <span className="notification-badge-dot"></span>
+                  )}
+                </button>
 
-            <NotificationsDropdown
-              isOpen={showNotifications}
-              onClose={() => setShowNotifications(false)}
-            />
-          </div>
+                <NotificationsDropdown
+                  isOpen={showNotifications}
+                  onClose={() => setShowNotifications(false)}
+                />
+              </div>
 
-          <div
-            className="profile-wrapper-container"
-            ref={profileRef}
-            style={{ position: "relative" }}
-          >
-            <button
-              ref={profileBtnRef}
-              type="button"
-              className="header-notification-btn"
-              title="Perfil de Usuario"
-              aria-label="Perfil de Usuario"
-              aria-expanded={showProfile}
-              onClick={() => {
-                setShowProfile((prev) => !prev);
-                setShowNotifications(false);
-              }}
-            >
-              <FaUser size={16} />
-            </button>
+              <div
+                className="profile-wrapper-container"
+                ref={profileRef}
+                style={{ position: "relative" }}
+              >
+                <button
+                  ref={profileBtnRef}
+                  type="button"
+                  className="header-notification-btn"
+                  title="Perfil de Usuario"
+                  aria-label="Perfil de Usuario"
+                  aria-expanded={showProfile}
+                  onClick={() => {
+                    setShowProfile((prev) => !prev);
+                    setShowNotifications(false);
+                  }}
+                >
+                  <FaUser size={16} />
+                </button>
 
-            <ProfileDropdown
-              isOpen={showProfile}
-              onClose={() => setShowProfile(false)}
-            />
-          </div>
+                <ProfileDropdown
+                  isOpen={showProfile}
+                  onClose={() => setShowProfile(false)}
+                />
+              </div>
+            </>
+          )}
 
           <div className="header-right-actions desktop-only">
             {isAuthenticated ? (

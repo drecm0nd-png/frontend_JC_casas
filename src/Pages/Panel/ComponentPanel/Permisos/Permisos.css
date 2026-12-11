@@ -667,3 +667,205 @@
     font-size: 1.25rem !important;
   }
 }
+
+/* ==========================================================
+   MODO OSCURO - Permisos (solo colores)
+   ========================================================== */
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .permisos-title { color: var(--color-text); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .permisos-desc { color: var(--color-text-muted); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .catalog-toolbar { background-color: var(--color-card); border-color: var(--color-stroke); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .clear-search-btn { color: var(--color-text-muted); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .section-heading { color: var(--color-header); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .item-card-accordion { background-color: var(--color-card); border-color: var(--color-stroke); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .item-card-header { background-color: var(--color-card); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .item-card-header:hover { background-color: var(--color-background); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .item-id-tag { color: var(--color-text-muted); background-color: var(--color-card); border-color: var(--color-stroke); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .item-email-tag { color: var(--color-text-muted); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .item-name { color: var(--color-text); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .item-avatar-box { background: var(--color-card); border-color: var(--color-stroke); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .role-pill-badge.administrador { background-color: var(--color-badge-bg); color: var(--color-header); border-color: var(--color-stroke); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .role-pill-badge.cliente { background-color: var(--color-card); color: var(--color-text-muted); border-color: var(--color-stroke); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .status-pill.active { background-color: var(--color-accent); color: var(--color-button-text); border-color: var(--color-stroke); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .status-pill.inactive { background-color: var(--color-card); color: var(--color-text-muted); border-color: var(--color-stroke); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .btn-trigger-action { background-color: var(--color-card); color: var(--color-primary); border-color: var(--color-stroke); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .btn-trigger-action:hover { background-color: var(--color-primary); color: var(--color-button-text); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .chevron-arrow { color: var(--color-text-muted); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .dropdown-divider { background-color: var(--color-stroke); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .dropdown-content-grid { background-color: var(--color-background); border-color: var(--color-stroke); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .empty-catalog-box { background-color: var(--color-card); border-color: var(--color-stroke); color: var(--color-text-muted); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .modal-content { background-color: var(--color-auth-surface); border-color: var(--color-stroke); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .modal-header h3 { color: var(--color-header); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .modal-close-btn { color: var(--color-text-muted); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .modal-user-summary { background-color: var(--color-card); border-color: var(--color-stroke); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .modal-label { color: var(--color-text-muted); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .role-option-card { border-color: var(--color-stroke); background-color: var(--color-background); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .role-option-card.selected { border-color: var(--color-primary); background-color: var(--color-card); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .role-option-card strong { color: var(--color-text); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .role-option-card small { color: var(--color-text-muted); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .btn-modal-save { background: var(--color-button-primary); color: var(--color-button-text); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .btn-modal-cancel { background-color: var(--color-card); color: var(--color-text-muted); border-color: var(--color-stroke); }

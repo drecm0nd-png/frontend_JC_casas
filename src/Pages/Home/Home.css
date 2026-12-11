@@ -1067,6 +1067,16 @@
   }
 }
 
+@media (max-width: 768px) {
+  .lp-portada__titulo {
+    text-align: center;
+  }
+  .lp-portada__descripcion {
+    text-align: center;
+    margin: 0 auto 2rem;
+  }
+}
+
 /* ---------- AJUSTES PARA LAPTOP (max-height: 780px / max-width: 1366px) ---------- */
 @media (max-height: 780px) and (max-width: 1366px) {
   .lp-portada {

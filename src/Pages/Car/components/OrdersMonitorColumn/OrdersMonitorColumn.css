@@ -225,7 +225,9 @@
   display: flex;
   flex-direction: column;
   gap: 1.1rem;
-  max-height: 1400px;
+  max-height: 85vh;
+  overflow-y: auto;
+  margin: auto;
 }
 
 .order-detail-close {
@@ -444,14 +446,30 @@
 }
 
 @media (max-width: 768px) {
-  .order-detail-backdrop { z-index: 1000; padding: 0.75rem; }
-  .order-detail-modal { z-index: 1001; padding: 0.75rem; }
+  .order-detail-backdrop {
+    z-index: 1000;
+    padding: 0.75rem;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+  .order-detail-modal {
+    z-index: 1001;
+    padding: 0.75rem;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
   .order-detail-card {
     width: 100%;
     max-width: 100%;
     padding: 1.2rem 1rem;
-    max-height: 90vh;
-    overflow-y: auto;
+    max-height: 95dvh !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    margin: 0 auto !important;
     margin-bottom: 0;
   }
   .order-detail-close {
@@ -479,5 +497,20 @@
     white-space: normal;
     line-height: 1.1;
     padding-top: 0.15rem;
+  }
+}
+
+/* Forzar centrado vertical en escritorio (modal de estado de pedido) */
+@media (min-width: 769px) {
+  .order-detail-backdrop {
+    padding: 0 !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+    overflow-y: visible !important;
+  }
+  .order-detail-card {
+    margin: 0 auto !important;
+    align-self: flex-start !important;
+    margin-top: 2vh !important;
   }
 }

@@ -11,11 +11,14 @@ import SignUp from "../Pages/SignUp/SignUp.jsx";
 import Config from "../Pages/Config/Config.jsx";
 import Profile from "../Pages/Profile/Profile.jsx"; // <-- Ruta de la super tarjeta de perfil
 
-function AppRoutes() {
+function AppRoutes({ welcomeVisible, onWelcomeClose }) {
   return (
     <Routes>
       {/* Ruta principal */}
-      <Route path="/" element={<Home />} />
+      <Route
+        path="/"
+        element={<Home welcomeVisible={welcomeVisible} onWelcomeClose={onWelcomeClose} />}
+      />
 
       {/* Rutas de Autenticación */}
       <Route path="/login" element={<Login />} />

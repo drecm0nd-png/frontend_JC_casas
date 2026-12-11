@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { createPortal } from "react-dom";
 import {
   X,
   ArrowLeft,
@@ -297,7 +298,7 @@ export default function LunchBuilder({ isOpen, onClose, itemSeleccionado }) {
     </div>
   );
 
-  return (
+  return createPortal(
     <div className="lunch-modal-overlay" onClick={onClose}>
       <div
         className={`lunch-modal-content ${isShaking ? "shake-animation" : ""}`}
@@ -612,6 +613,7 @@ export default function LunchBuilder({ isOpen, onClose, itemSeleccionado }) {
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

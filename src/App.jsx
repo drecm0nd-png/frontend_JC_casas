@@ -23,6 +23,7 @@ export default function App() {
   const isAuthPage = pathname === "/login" || pathname === "/registro";
 
   const [sidebarHovered, setSidebarHovered] = useState(false);
+  const [welcomeVisible, setWelcomeVisible] = useState(!isAuthenticated);
 
   // Cierra el sidebar automáticamente al cambiar de ruta
   useEffect(() => {
@@ -31,6 +32,8 @@ export default function App() {
 
   const openSidebar = () => setSidebarHovered(true);
   const closeSidebar = () => setSidebarHovered(false);
+
+  const handleWelcomeClose = () => setWelcomeVisible(false);
 
   // Protección de rutas privadas
   useEffect(() => {
@@ -61,7 +64,9 @@ export default function App() {
     <div
       className={`app-with-sidebar${
         isAuthPage ? " app-with-sidebar--auth" : ""
-      }${sidebarHovered ? " is-sidebar-open" : ""}`}
+      }${sidebarHovered ? " is-sidebar-open" : ""}${
+        welcomeVisible ? " welcome-visible" : ""
+      }`}
     >
       {/* Zona invisible en el borde izquierdo para activar al pasar el mouse */}
       <div
@@ -78,8 +83,6 @@ export default function App() {
         aria-label={
           sidebarHovered ? "Ocultar menú lateral" : "Mostrar menú lateral"
         }
-        onMouseEnter={openSidebar}
-        onFocus={openSidebar}
         onClick={() => setSidebarHovered((prev) => !prev)}
       >
         {sidebarHovered ? "‹" : "›"}
@@ -104,7 +107,10 @@ export default function App() {
         {!isAuthPage && <Header />}
 
         <div className="app-page-wrapper">
-          <AppRoutes />
+          <AppRoutes
+            welcomeVisible={welcomeVisible}
+            onWelcomeClose={handleWelcomeClose}
+          />
         </div>
 
         {!isAuthPage && <Footer />}

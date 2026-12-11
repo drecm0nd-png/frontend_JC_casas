@@ -3,7 +3,7 @@ import { FaUtensils } from "react-icons/fa6";
 import { FaCheckCircle } from "react-icons/fa";
 import "./WelcomeNotice.css";
 
-export default function WelcomeNotice() {
+export default function WelcomeNotice({ onClose }) {
   const [visible, setVisible] = useState(true);
   const [phase, setPhase] = useState("intro");
 
@@ -13,12 +13,18 @@ export default function WelcomeNotice() {
     }, 1500);
     const closeTimer = setTimeout(() => {
       setVisible(false);
+      if (onClose) onClose();
     }, 3000);
     return () => {
       clearTimeout(timer);
       clearTimeout(closeTimer);
     };
-  }, []);
+  }, [onClose]);
+
+  const handleClose = () => {
+    setVisible(false);
+    if (onClose) onClose();
+  };
 
   if (!visible) return null;
 
@@ -45,7 +51,7 @@ export default function WelcomeNotice() {
           type="button"
           className="lp-welcome-close"
           aria-label="Cerrar aviso de bienvenida"
-          onClick={() => setVisible(false)}
+          onClick={handleClose}
         >
           ×
         </button>

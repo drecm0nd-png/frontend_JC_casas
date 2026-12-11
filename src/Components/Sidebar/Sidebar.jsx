@@ -144,18 +144,20 @@ export default function Sidebar({ isOpen, onClose }) {
         </div>
       )}
 
-      <div className="sidebar-footer">
-        <NavLink
-          to="/configuracion"
-          className={({ isActive }) =>
-            `sidebar-link ${isActive ? "active" : ""}`
-          }
-          onClick={handleLinkClick}
-        >
-          <FaGear size={20} />
-          <span>Configuración</span>
-        </NavLink>
-      </div>
+      {isAuthenticated && (
+        <div className="sidebar-footer">
+          <NavLink
+            to="/configuracion"
+            className={({ isActive }) =>
+              `sidebar-link ${isActive ? "active" : ""}`
+            }
+            onClick={handleLinkClick}
+          >
+            <FaGear size={20} />
+            <span>Configuración</span>
+          </NavLink>
+        </div>
+      )}
     </aside>
   );
 }

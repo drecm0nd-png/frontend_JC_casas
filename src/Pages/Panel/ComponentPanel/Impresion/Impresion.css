@@ -539,3 +539,175 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================
+   MODO OSCURO - Impresion (solo colores)
+   ========================================================== */
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .impresion-title { color: var(--color-text); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .impresion-desc { color: var(--color-text-muted); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .printer-config-card { background-color: var(--color-card); border-color: var(--color-stroke); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .printer-icon { background-color: var(--color-badge-bg); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .catalog-toolbar { background-color: var(--color-background); border-color: var(--color-stroke); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .filter-date-label { color: var(--color-text-muted); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .date-input-field { background-color: var(--color-card); color: var(--color-text); border-color: var(--color-stroke); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .date-badge-info { color: var(--color-text-muted); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .section-heading { color: var(--color-header); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .item-card-accordion { background-color: var(--color-card); border-color: var(--color-stroke); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .item-card-header { background-color: var(--color-card); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .item-card-header:hover { background-color: var(--color-background); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .item-id-tag { color: var(--color-text-muted); background-color: var(--color-card); border-color: var(--color-stroke); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .item-email-tag { color: var(--color-text-muted); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .item-name { color: var(--color-text); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .item-avatar-box { background: var(--color-card); border-color: var(--color-stroke); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .price-tag-view { color: var(--color-primary); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .status-pill.active { background-color: var(--color-accent); color: var(--color-button-text); border-color: var(--color-stroke); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .chevron-arrow { color: var(--color-text-muted); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .dropdown-divider { background-color: var(--color-stroke); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .dropdown-content-grid { background-color: var(--color-background); border-color: var(--color-stroke); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .empty-catalog-box { background-color: var(--color-card); border-color: var(--color-stroke); color: var(--color-text-muted); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .custom-select-trigger { background-color: var(--color-card); color: var(--color-text); border-color: var(--color-stroke); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .custom-select-trigger.open { border-color: var(--color-button-primary); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .custom-select-option { color: var(--color-text); border-color: var(--color-stroke); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .custom-select-option:hover { background-color: var(--color-card); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .custom-select-option.selected { background-color: var(--color-button-primary); color: var(--color-button-text); }
+:is(
+  [data-theme="dark"],
+  :root.dark-mode,
+  body.dark-mode,
+  .dark-mode
+) .custom-select-list { background-color: var(--color-card); border-color: var(--color-stroke); }

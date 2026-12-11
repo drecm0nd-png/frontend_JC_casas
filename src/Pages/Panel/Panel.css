@@ -245,3 +245,13 @@
 .panel-tab-icon {
   display: inline-flex;
 }
+
+/* ==========================================================
+   MODO OSCURO - Panel (solo colores)
+   ========================================================== */
+[data-theme="dark"] .panel-content-box,
+:root.dark-mode .panel-content-box,
+body.dark-mode .panel-content-box,
+.dark-mode .panel-content-box {
+  background-color: var(--color-card);
+}

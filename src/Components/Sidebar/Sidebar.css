@@ -328,6 +328,11 @@
     border-color: var(--sb-hover-border, #c8a27a);
   }
 
+  /* Ocultar flecha del menú lateral mientras el mensaje de bienvenida está visible */
+  .app-with-sidebar.welcome-visible .home-sidebar-arrow-btn {
+    display: none !important;
+  }
+
   @media (hover: none) {
     .home-sidebar-arrow-btn:hover,
     .home-sidebar-arrow-btn:focus {

@@ -117,7 +117,7 @@ function VideoRestaurante() {
   );
 }
 
-function Home() {
+function Home({ welcomeVisible = true, onWelcomeClose }) {
   const { isAuthenticated } = useAuth();
   const landingRef = useRef(null);
   const [preguntaAbierta, setPreguntaAbierta] = useState(0);
@@ -174,7 +174,9 @@ function Home() {
 
   return (
     <div className="lp" ref={landingRef}>
-      {!isAuthenticated && <WelcomeNotice />}
+      {!isAuthenticated && welcomeVisible && (
+        <WelcomeNotice onClose={onWelcomeClose} />
+      )}
       <a href="#contenido" className="lp-saltar">
         Saltar al contenido
       </a>
@@ -192,7 +194,8 @@ function Home() {
                 Comida casera en Prado Vegas, Soacha
               </p>
               <h1 id="titulo-portada" className="lp-portada__titulo">
-                El almuerzo de casa, <em>hecho para ti.</em>
+                El almuerzo de casa,<br />
+                <em>hecho para ti.</em>
               </h1>
               <p className="lp-portada__descripcion">
                 Disfruta desayunos y almuerzos preparados con dedicación. Conoce
