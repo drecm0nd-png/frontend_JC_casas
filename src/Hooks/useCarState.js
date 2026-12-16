@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { crearPedido } from "../Services/PedidoService";
 
 const INITIAL_ITEMS = [
   {
@@ -29,6 +30,14 @@ const INITIAL_HISTORY = [
   { id: "JC-7988", titulo: "Almuerzo Corriente + Sancocho", total: 30000, estado: "Entregado" }
 ];
 
+let sharedCarritoItems = INITIAL_ITEMS;
+const sharedListeners = new Set();
+
+function notifyCarritoItems(next) {
+  sharedCarritoItems = next;
+  sharedListeners.forEach((fn) => fn(next));
+}
+
 export function useCarState() {
   const [direccion, setDireccion] = useState("Calle 30 Sur # 12-45");
   const [lugarBarrio, setLugarBarrio] = useState("Soacha, Prado Vegas");
@@ -36,7 +45,7 @@ export function useCarState() {
   const [partesDireccion, setPartesDireccion] = useState({ via: "", numero: "", lugar: "" });
   const [notaDomiciliario, setNotaDomiciliario] = useState("");
 
-  const [carritoItems, setCarritoItems] = useState(INITIAL_ITEMS);
+  const [carritoItems, setCarritoItemsLocal] = useState(sharedCarritoItems);
   const [itemAEliminarId, setItemAEliminarId] = useState(null);
   const [itemEditandoId, setItemEditandoId] = useState(null);
   const [tempCustom, setTempCustom] = useState({ principio: "", proteina: "", acompanamiento: "", bebida: "" });
@@ -48,6 +57,19 @@ export function useCarState() {
 
   const [pedidosPendientes, setPedidosPendientes] = useState(INITIAL_PENDING);
   const [pedidosHistorial] = useState(INITIAL_HISTORY);
+
+  useEffect(() => {
+    sharedListeners.add((next) => setCarritoItemsLocal(next));
+    return () => sharedListeners.delete((next) => setCarritoItemsLocal(next));
+  }, []);
+
+  const setCarritoItems = (next) => {
+    if (typeof next === "function") {
+      notifyCarritoItems(next(sharedCarritoItems));
+    } else {
+      notifyCarritoItems(next);
+    }
+  };
 
   const subtotalCarrito = carritoItems.reduce((acc, item) => acc + item.precio * item.qty, 0);
   const costoEnvio = carritoItems.length > 0 ? 4000 : 0;
@@ -94,20 +116,39 @@ export function useCarState() {
     alert("Pedido cancelado. Se ha notificado al domiciliario y a cocina para detener el proceso de entrega.");
   };
 
-  const confirmarPagoFinal = () => {
-    alert(`¡Pago con ${metodoSeleccionado.toUpperCase()} procesado con éxito! Tu pedido ha sido enviado a cocina.`);
-    setPedidosPendientes((prev) => [
-      {
-        id: `JC-${Math.floor(1000 + Math.random() * 9000)}`,
-        titulo: "Nuevo Pedido Reciente",
-        total: totalConEnvio,
-        estado: "En Preparación",
-        tiempo: "20 - 30 min"
-      },
-      ...prev
-    ]);
-    setCarritoItems([]);
-    setModalPagoAbierto(false);
+  const confirmarPagoFinal = async (detalleEfectivo) => {
+    try {
+      const creado = await crearPedido({
+        direccion,
+        metodo_pago: metodoSeleccionado,
+        notas: notaDomiciliario,
+        items: carritoItems
+      });
+
+      setPedidosPendientes((prev) => [
+        {
+          id: creado.id || `JC-${Math.floor(1000 + Math.random() * 9000)}`,
+          titulo: "Nuevo Pedido Reciente",
+          total: creado.total || totalConEnvio,
+          estado: creado.estado || "En Preparación",
+          tiempo: "20 - 30 min"
+        },
+        ...prev
+      ]);
+      setCarritoItems([]);
+      setModalPagoAbierto(false);
+      alert(`¡Pedido creado con éxito! Total: ${(creado.total || totalConEnvio).toLocaleString()} $`);
+    } catch (error) {
+      const validationErrors = error.validationErrors && error.validationErrors.error && error.validationErrors.error.details;
+      let mensaje = error.message || "No se pudo crear el pedido. Intenta de nuevo.";
+      if (validationErrors) {
+        const campos = Object.entries(validationErrors)
+          .map(([campo, valor]) => `${campo}: ${Array.isArray(valor) ? valor.join(", ") : valor}`)
+          .join("\n");
+        mensaje = `Error de validación:\n${campos}`;
+      }
+      alert(mensaje);
+    }
   };
 
   const guardarDireccion = (e) => {
@@ -138,6 +179,7 @@ export function useCarState() {
     notaDomiciliario,
     setNotaDomiciliario,
     carritoItems,
+    setCarritoItems,
     itemAEliminarId,
     setItemAEliminarId,
     itemEditandoId,

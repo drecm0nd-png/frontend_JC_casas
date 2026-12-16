@@ -2,45 +2,52 @@ import React, { useState, useRef } from "react";
 import { createPortal } from "react-dom";
 import { Plus, CheckCircle2 } from "lucide-react";
 import BebidasSection from "../../Components/BebidasSection/BebidasSection";
-import TarjetasMenu from '../../Components/Tarjetas/TarjetasMenu';
+import TarjetasMenu from "../../Components/Tarjetas/TarjetasMenu";
 import LunchBuilder from "../../Components/LunchBuilder/LunchBuilder";
+import { useMenuState } from "../../Hooks/useMenuState.js";
+import { useCarState } from "../../Hooks/useCarState";
 import "./Menu.css";
 
 export default function Menu() {
-  const DatosPrincipio = [
-    { id: 1, imagen: 'Frijoles', titulo: 'Frijoles Guisados', descripcion: 'Guisados estilo Tradicional.' },
-    { id: 2, imagen: 'Lentejas', titulo: 'Lentejas Caseras', descripcion: 'Con ahogado de la casa.' }
-  ];
+  const {
+    datosPrincipio,
+    datosProteina,
+    datosAcompanamiento,
+    datosAdicionales,
+    cargando,
+    openPrincipio,
+    setOpenPrincipio,
+    openProteina,
+    setOpenProteina,
+    openAcompanamiento,
+    setOpenAcompanamiento,
+    modalAbierto,
+    itemSeleccionado,
+    handleAbrirModal,
+    handleCerrarModal,
+    refrescarMenu,
+  } = useMenuState();
 
-  const DatosProteina = [
-    { id: 1, imagen: 'Carne', titulo: 'Carne Asada', descripcion: 'Corte magro a la plancha.' },
-    { id: 2, imagen: 'Pechuga', titulo: 'Pechuga a la plancha', descripcion: 'Fileteada con sazon casera.' }
-  ];
+  const { setCarritoItems } = useCarState();
 
-  const DatosAcompanamiento = [
-    { id: 1, imagen: 'Arroz', titulo: 'Arroz Blanco', descripcion: 'Porcion tradicional de la casa.' },
-    { id: 2, imagen: 'Platano/Ensalada', titulo: 'Tajada o Ensalada', descripcion: 'Maduro frito o ensalda fresca.' }
-  ];
-
-  const [openPrincipio, setOpenPrincipio] = useState(false);
-  const [openProteina, setOpenProteina] = useState(false);
-  const [openAcompanamiento, setOpenAcompanamiento] = useState(false);
-
-  const [modalAbierto, setModalAbierto] = useState(false);
-  const [itemSeleccionado, setItemSeleccionado] = useState(null);
+  const handleAgregarAlCarrito = (almuerzos) => {
+    const items = (almuerzos || []).map((alm, idx) => ({
+      id: `alm-${Date.now()}-${idx}`,
+      nombre: alm.nombre || "Almuerzo",
+      precio: alm.precio || 0,
+      qty: 1,
+      principio: alm.principio || "",
+      proteina: alm.proteina || "",
+      acompanamiento: alm.acompanamiento || "",
+      bebida: alm.bebida || "",
+      adicional: alm.adicional || "Sin adicional",
+      precioAdicional: alm.precioAdicional || 0,
+    }));
+    setCarritoItems((prev) => [...prev, ...items]);
+  };
 
   const [mensajeToast, setMensajeToast] = useState("");
   const toastTimerRef = useRef(null);
-
-  const handleAbrirModal = (item) => {
-    setItemSeleccionado(item);
-    setModalAbierto(true);
-  };
-
-  const handleCerrarModal = () => {
-    setModalAbierto(false);
-    setItemSeleccionado(null);
-  };
 
   const handleAgregarAdicional = (item) => {
     setMensajeToast(`Adicional agregado al carrito (${item.nombre})`);
@@ -53,6 +60,31 @@ export default function Menu() {
       setMensajeToast("");
     }, 2200);
   };
+
+  const handleAbrirModalConRefresco = async (item) => {
+    await refrescarMenu();
+    handleAbrirModal(item);
+  };
+
+  if (cargando) {
+    return (
+      <div className="menu-page-container">
+        <div className="global-header">
+          <div>
+            <span className="g-subtitle">Nuestra Carta</span>
+            <h1 className="g-title">Menú de Almuerzos y Platos</h1>
+            <p className="g-description">Control en tiempo real para la selección de platos y personalización.</p>
+          </div>
+          <div className="g-badge">
+            <span>Jcasas POS</span>
+          </div>
+        </div>
+        <div className="menu-main-content" style={{ minHeight: 400, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <p style={{ color: "var(--color-text, #2d2d2d)" }}>Cargando menú...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="menu-page-container">
@@ -81,7 +113,7 @@ export default function Menu() {
             <button
               type="button"
               className="btn-primary-action"
-              onClick={() => handleAbrirModal({ nombre: "Almuerzo Corriente / Ejecutivo", precio: 22500 })}
+              onClick={() => handleAbrirModalConRefresco({ nombre: "Almuerzo Corriente / Ejecutivo", precio: 22500 })}
             >
               Armar mi Almuerzo
             </button>
@@ -100,9 +132,10 @@ export default function Menu() {
               <span>Opciones de Principio</span><span className="toggle-arrow">▼</span>
             </button>
             <div className={`cards-grid-vertical ${openPrincipio ? "is-expanded" : ""}`}>
-              {DatosPrincipio.map((item) => (
+              {datosPrincipio.map((item) => (
                 <TarjetasMenu key={item.id} imagen={item.imagen} titulo={item.titulo} descripcion={item.descripcion} />
               ))}
+              {datosPrincipio.length === 0 && <p style={{ gridColumn: "1 / -1", textAlign: "center" }}>Sin principios disponibles.</p>}
             </div>
           </div>
 
@@ -112,9 +145,10 @@ export default function Menu() {
               <span>Opciones de Proteína</span><span className="toggle-arrow">▼</span>
             </button>
             <div className={`cards-grid-vertical ${openProteina ? "is-expanded" : ""}`}>
-              {DatosProteina.map((item) => (
+              {datosProteina.map((item) => (
                 <TarjetasMenu key={item.id} imagen={item.imagen} titulo={item.titulo} descripcion={item.descripcion} />
               ))}
+              {datosProteina.length === 0 && <p style={{ gridColumn: "1 / -1", textAlign: "center" }}>Sin proteínas disponibles.</p>}
             </div>
           </div>
 
@@ -124,9 +158,10 @@ export default function Menu() {
               <span>Acompañamientos</span><span className="toggle-arrow">▼</span>
             </button>
             <div className={`cards-grid-vertical ${openAcompanamiento ? "is-expanded" : ""}`}>
-              {DatosAcompanamiento.map((item) => (
+              {datosAcompanamiento.map((item) => (
                 <TarjetasMenu key={item.id} imagen={item.imagen} titulo={item.titulo} descripcion={item.descripcion} />
               ))}
+              {datosAcompanamiento.length === 0 && <p style={{ gridColumn: "1 / -1", textAlign: "center" }}>Sin acompañamientos disponibles.</p>}
             </div>
           </div>
         </section>
@@ -135,57 +170,28 @@ export default function Menu() {
         <section id="adicionales" className="extra-section">
           <h2 className="section-title">Adicionales: Sopas &amp; Ensaladas</h2>
           <div className="cards-grid-3">
-            <div className="extra-card">
-              <div className="extra-img">Sopa de Ajiaco</div>
-              <div className="extra-body">
-                <h4>Sopa de Ajiaco Santafereño</h4>
-                <p>Con pollo, mazorca, alcaparras y crema de leche.</p>
-                <div className="extra-footer">
-                  <span className="price">8.000$</span>
-                  <button
-                    type="button"
-                    className="btn-add"
-                    onClick={() => handleAgregarAdicional({ nombre: "Sopa de Ajiaco Santafereño", precio: 8000 })}
-                  >
-                    <Plus size={18} />
-                  </button>
+            {datosAdicionales.map((item) => (
+              <div key={item.id} className="extra-card">
+                <div className="extra-img">{item.imagen}</div>
+                <div className="extra-body">
+                  <h4>{item.nombre}</h4>
+                  <p>{item.descripcion}</p>
+                  <div className="extra-footer">
+                    <span className="price">${item.precio?.toLocaleString("es-CO")}</span>
+                    <button
+                      type="button"
+                      className="btn-add"
+                      onClick={() => handleAgregarAdicional({ nombre: item.nombre, precio: item.precio })}
+                    >
+                      <Plus size={18} />
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
-            <div className="extra-card">
-              <div className="extra-img">Sancocho</div>
-              <div className="extra-body">
-                <h4>Sopa de Sancocho</h4>
-                <p>Sopa especial con plátano, yuca y verdura fresca.</p>
-                <div className="extra-footer">
-                  <span className="price">7.500$</span>
-                  <button
-                    type="button"
-                    className="btn-add"
-                    onClick={() => handleAgregarAdicional({ nombre: "Sopa de Sancocho", precio: 7500 })}
-                  >
-                    <Plus size={18} />
-                  </button>
-                </div>
-              </div>
-            </div>
-            <div className="extra-card">
-              <div className="extra-img">Ensalada</div>
-              <div className="extra-body">
-                <h4>Ensalada Especial</h4>
-                <p>Aguacate, maíz dulce, queso y lechugas.</p>
-                <div className="extra-footer">
-                  <span className="price">6.500$</span>
-                  <button
-                    type="button"
-                    className="btn-add"
-                    onClick={() => handleAgregarAdicional({ nombre: "Ensalada Especial", precio: 6500 })}
-                  >
-                    <Plus size={18} />
-                  </button>
-                </div>
-              </div>
-            </div>
+            ))}
+            {datosAdicionales.length === 0 && (
+              <p style={{ gridColumn: "1 / -1", textAlign: "center" }}>Sin adicionales disponibles.</p>
+            )}
           </div>
         </section>
 
@@ -208,6 +214,20 @@ export default function Menu() {
         isOpen={modalAbierto}
         onClose={handleCerrarModal}
         itemSeleccionado={itemSeleccionado}
+        datosPrincipio={datosPrincipio}
+        datosProteina={datosProteina}
+        datosAcompanamiento={datosAcompanamiento}
+        datosAdicionalesModal={[
+          { id: 0, titulo: "Sin adicional", descripcion: "Continuar sin adicional.", precio: 0, precioTexto: "$0" },
+          ...datosAdicionales.map((item) => ({
+            id: item.id,
+            titulo: item.nombre,
+            descripcion: item.descripcion,
+            precio: item.precio,
+            precioTexto: `+${item.precio?.toLocaleString("es-CO")}$`,
+          })),
+        ]}
+        onAgregarAlCarrito={handleAgregarAlCarrito}
       />
     </div>
   );

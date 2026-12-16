@@ -15,22 +15,22 @@ import {
 } from "lucide-react";
 import "./LunchBuilder.css";
 
-const DatosPrincipio = [
+const DatosPrincipioDefault = [
   { id: 1, titulo: "Frijoles Guisados", descripcion: "Guisados estilo Tradicional." },
   { id: 2, titulo: "Lentejas Caseras", descripcion: "Con ahogado de la casa." },
 ];
 
-const DatosProteina = [
+const DatosProteinaDefault = [
   { id: 1, titulo: "Carne Asada", descripcion: "Corte magro a la plancha." },
   { id: 2, titulo: "Pechuga a la plancha", descripcion: "Fileteada con sazon casera." },
 ];
 
-const DatosAcompanamiento = [
+const DatosAcompanamientoDefault = [
   { id: 1, titulo: "Arroz Blanco", descripcion: "Porcion tradicional de la casa." },
   { id: 2, titulo: "Tajada o Ensalada", descripcion: "Maduro frito o ensalda fresca." },
 ];
 
-const DatosAdicionalesModal = [
+const DatosAdicionalesModalDefault = [
   { id: 0, titulo: "Sin adicional", descripcion: "Continuar sin adicional.", precio: 0, precioTexto: "$0" },
   { id: 1, titulo: "Sopa de Ajiaco Santafereño", descripcion: "Con pollo, mazorca y crema.", precio: 8000, precioTexto: "+8.000$" },
   { id: 2, titulo: "Sopa de Sancocho", descripcion: "Sopa especial con plátano y yuca.", precio: 7500, precioTexto: "+7.500$" },
@@ -43,7 +43,16 @@ const DatosBebidas = [
   { id: 3, titulo: "Gaseosas y Refrescos", descripcion: "Coca-Cola, Sprite, Colombiana.", precioTexto: "Incluida" },
 ];
 
-export default function LunchBuilder({ isOpen, onClose, itemSeleccionado }) {
+export default function LunchBuilder({
+  isOpen,
+  onClose,
+  itemSeleccionado,
+  datosPrincipio = DatosPrincipioDefault,
+  datosProteina = DatosProteinaDefault,
+  datosAcompanamiento = DatosAcompanamientoDefault,
+  datosAdicionalesModal = DatosAdicionalesModalDefault,
+  onAgregarAlCarrito,
+}) {
   const navigate = useNavigate();
 
   const [pasoActual, setPasoActual] = useState(1);
@@ -79,7 +88,7 @@ export default function LunchBuilder({ isOpen, onClose, itemSeleccionado }) {
   };
 
   const construirAlmuerzo = () => {
-    const extraObj = DatosAdicionalesModal.find((a) => a.titulo === adicional);
+    const extraObj = (datosAdicionalesModal || []).find((a) => a.titulo === adicional);
     const precioAdicional = extraObj ? extraObj.precio : 0;
     const precioBase = itemSeleccionado?.precio || 22500;
 
@@ -228,6 +237,10 @@ export default function LunchBuilder({ isOpen, onClose, itemSeleccionado }) {
   const totalPedido = almuerzosAcumulados.reduce((acc, item) => acc + (item.precio || 0), 0);
 
   const handleConfirmarPedido = () => {
+    if (onAgregarAlCarrito) {
+      onAgregarAlCarrito(almuerzosAcumulados);
+      alert(`${almuerzosAcumulados.length} producto(s) agregado(s) al carrito.`);
+    }
     onClose();
     navigate("/car");
   };
@@ -264,7 +277,8 @@ export default function LunchBuilder({ isOpen, onClose, itemSeleccionado }) {
           <div
             key={item.id}
             className={`modal-ingredient-card-kfc ${isSelected ? "selected" : ""}`}
-            onClick={() => {
+            onClick={(e) => {
+              e.stopPropagation();
               setValor(item.titulo);
               setErrorValidacion("");
             }}
@@ -356,28 +370,28 @@ export default function LunchBuilder({ isOpen, onClose, itemSeleccionado }) {
           {pasoActual === 1 && (
             <div className="step-content">
               <label className="step-label">Opciones de Principio</label>
-              {renderGridOpciones(DatosPrincipio, principio, setPrincipio)}
+              {renderGridOpciones(datosPrincipio, principio, setPrincipio)}
             </div>
           )}
 
           {pasoActual === 2 && (
             <div className="step-content">
               <label className="step-label">Opciones de Proteína</label>
-              {renderGridOpciones(DatosProteina, proteina, setProteina)}
+              {renderGridOpciones(datosProteina, proteina, setProteina)}
             </div>
           )}
 
           {pasoActual === 3 && (
             <div className="step-content">
               <label className="step-label">Opciones de Acompañamiento</label>
-              {renderGridOpciones(DatosAcompanamiento, acompanamiento, setAcompanamiento)}
+              {renderGridOpciones(datosAcompanamiento, acompanamiento, setAcompanamiento)}
             </div>
           )}
 
           {pasoActual === 4 && (
             <div className="step-content">
               <label className="step-label">Adicionales (Sopas & Ensaladas)</label>
-              {renderGridOpciones(DatosAdicionalesModal, adicional, setAdicional, true)}
+              {renderGridOpciones(datosAdicionalesModal || [], adicional, setAdicional, true)}
             </div>
           )}
 
