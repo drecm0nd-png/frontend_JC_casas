@@ -1,5 +1,6 @@
 import React from "react";
 import { Plus } from "lucide-react";
+import { formatPrice } from "../../Utils/formatPrice.js";
 
 // Lista de bebidas por defecto si no se reciben props
 const BEBIDAS_DEFAULT = [
@@ -42,7 +43,7 @@ export default function BebidasSection({ bebidas = BEBIDAS_DEFAULT, onSelectBebi
               
               <div className="extra-footer">
                 <span className="price">
-                  ${item.precio?.toLocaleString("es-CO")}
+                  ${formatPrice(item.precio)}
                 </span>
                 
                 <button

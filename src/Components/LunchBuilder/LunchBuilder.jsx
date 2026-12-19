@@ -14,44 +14,18 @@ import {
   ChevronUp,
 } from "lucide-react";
 import "./LunchBuilder.css";
-
-const DatosPrincipioDefault = [
-  { id: 1, titulo: "Frijoles Guisados", descripcion: "Guisados estilo Tradicional." },
-  { id: 2, titulo: "Lentejas Caseras", descripcion: "Con ahogado de la casa." },
-];
-
-const DatosProteinaDefault = [
-  { id: 1, titulo: "Carne Asada", descripcion: "Corte magro a la plancha." },
-  { id: 2, titulo: "Pechuga a la plancha", descripcion: "Fileteada con sazon casera." },
-];
-
-const DatosAcompanamientoDefault = [
-  { id: 1, titulo: "Arroz Blanco", descripcion: "Porcion tradicional de la casa." },
-  { id: 2, titulo: "Tajada o Ensalada", descripcion: "Maduro frito o ensalda fresca." },
-];
-
-const DatosAdicionalesModalDefault = [
-  { id: 0, titulo: "Sin adicional", descripcion: "Continuar sin adicional.", precio: 0, precioTexto: "$0" },
-  { id: 1, titulo: "Sopa de Ajiaco Santafereño", descripcion: "Con pollo, mazorca y crema.", precio: 8000, precioTexto: "+8.000$" },
-  { id: 2, titulo: "Sopa de Sancocho", descripcion: "Sopa especial con plátano y yuca.", precio: 7500, precioTexto: "+7.500$" },
-  { id: 3, titulo: "Ensalada Especial", descripcion: "Aguacate, maíz dulce y queso.", precio: 6500, precioTexto: "+6.500$" },
-];
-
-const DatosBebidas = [
-  { id: 1, titulo: "Jugos Naturales", descripcion: "Maracuyá, Mora, Mango o Lulo.", precioTexto: "Incluida" },
-  { id: 2, titulo: "Limonada Cerezada", descripcion: "Refrescante limonada con hielo.", precioTexto: "Incluida" },
-  { id: 3, titulo: "Gaseosas y Refrescos", descripcion: "Coca-Cola, Sprite, Colombiana.", precioTexto: "Incluida" },
-];
+import { formatPrice } from "../../Utils/formatPrice.js";
 
 export default function LunchBuilder({
   isOpen,
   onClose,
   itemSeleccionado,
-  datosPrincipio = DatosPrincipioDefault,
-  datosProteina = DatosProteinaDefault,
-  datosAcompanamiento = DatosAcompanamientoDefault,
-  datosAdicionalesModal = DatosAdicionalesModalDefault,
+  datosPrincipio = [],
+  datosProteina = [],
+  datosAcompanamiento = [],
+  datosAdicionalesModal = [],
   onAgregarAlCarrito,
+  onAgregarExito,
 }) {
   const navigate = useNavigate();
 
@@ -60,7 +34,6 @@ export default function LunchBuilder({
   const [proteina, setProteina] = useState("");
   const [acompanamiento, setAcompanamiento] = useState("");
   const [adicional, setAdicional] = useState("Sin adicional");
-  const [bebida, setBebida] = useState("Jugos Naturales");
   const [observaciones, setObservaciones] = useState("");
 
   const [almuerzosAcumulados, setAlmuerzosAcumulados] = useState([]);
@@ -90,19 +63,25 @@ export default function LunchBuilder({
   const construirAlmuerzo = () => {
     const extraObj = (datosAdicionalesModal || []).find((a) => a.titulo === adicional);
     const precioAdicional = extraObj ? extraObj.precio : 0;
-    const precioBase = itemSeleccionado?.precio || 22500;
+    const precioBase = itemSeleccionado?.precio || 13000;
+
+    const principioItem = (datosPrincipio || []).find((p) => p.titulo === principio);
+    const proteinaItem = (datosProteina || []).find((p) => p.titulo === proteina);
+    const acompanamientoItem = (datosAcompanamiento || []).find((a) => a.titulo === acompanamiento);
 
     return {
       nombre: itemSeleccionado?.nombre || "Almuerzo Corriente",
       principio: principio || "No seleccionado",
       proteina: proteina || "No seleccionado",
       acompanamiento: acompanamiento || "No seleccionado",
+      principio_codigo: String(principioItem?.codigo ?? ""),
+      proteina_codigo: String(proteinaItem?.codigo ?? ""),
+      acompanamiento_codigo: String(acompanamientoItem?.codigo ?? ""),
       adicional,
       precioAdicional,
-      bebida,
       observaciones,
       precioBase,
-      precio: precioBase + precioAdicional,
+      precio: Number(precioBase || 0) + Number(precioAdicional || 0),
     };
   };
 
@@ -136,10 +115,10 @@ export default function LunchBuilder({
     }
 
     setErrorValidacion("");
-    if (pasoActual === 5) {
+    if (pasoActual === 4) {
       sincronizarAlmuerzoActual();
-      setPasoActual(6);
-    } else if (pasoActual < 6) {
+      setPasoActual(5);
+    } else if (pasoActual < 5) {
       setPasoActual((prev) => prev + 1);
     }
   };
@@ -168,7 +147,6 @@ export default function LunchBuilder({
     setProteina("");
     setAcompanamiento("");
     setAdicional("Sin adicional");
-    setBebida("Jugos Naturales");
     setObservaciones("");
     setIndiceActivo(null);
     setItemAEliminarKey(null);
@@ -186,7 +164,6 @@ export default function LunchBuilder({
       target.acompanamiento === "No seleccionado" ? "" : target.acompanamiento
     );
     setAdicional(target.adicional || "Sin adicional");
-    setBebida(target.bebida || "Jugos Naturales");
     setObservaciones(target.observaciones || "");
     setIndiceActivo(index);
     setItemAEliminarKey(null);
@@ -234,12 +211,12 @@ export default function LunchBuilder({
     setDescripcionesVisibles((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
-  const totalPedido = almuerzosAcumulados.reduce((acc, item) => acc + (item.precio || 0), 0);
+  const totalPedido = almuerzosAcumulados.reduce((acc, item) => acc + Number(item.precio || 0), 0);
 
   const handleConfirmarPedido = () => {
     if (onAgregarAlCarrito) {
       onAgregarAlCarrito(almuerzosAcumulados);
-      alert(`${almuerzosAcumulados.length} producto(s) agregado(s) al carrito.`);
+      onAgregarExito?.(almuerzosAcumulados.length);
     }
     onClose();
     navigate("/car");
@@ -252,17 +229,15 @@ export default function LunchBuilder({
 
     switch (pasoActual) {
       case 1:
-        return `${prefijoAlmuerzo} - Paso 1 de 6: Selecciona tu Principio`;
+        return `${prefijoAlmuerzo} - Paso 1 de 5: Selecciona tu Principio`;
       case 2:
-        return `${prefijoAlmuerzo} - Paso 2 de 6: Selecciona tu Proteína`;
+        return `${prefijoAlmuerzo} - Paso 2 de 5: Selecciona tu Proteína`;
       case 3:
-        return `${prefijoAlmuerzo} - Paso 3 de 6: Selecciona tu Acompañamiento`;
+        return `${prefijoAlmuerzo} - Paso 3 de 5: Selecciona tu Acompañamiento`;
       case 4:
-        return `${prefijoAlmuerzo} - Paso 4 de 6: Escoge tu Adicional (Opcional)`;
+        return `${prefijoAlmuerzo} - Paso 4 de 5: Escoge tu Adicional (Opcional)`;
       case 5:
-        return `${prefijoAlmuerzo} - Paso 5 de 6: Elige tu Bebida Incluida`;
-      case 6:
-        return `Paso 6 de 6: Resumen de Tus Almuerzos`;
+        return `Paso 5 de 5: Resumen de Tus Almuerzos`;
       default:
         return "";
     }
@@ -338,7 +313,7 @@ export default function LunchBuilder({
 
         {/* STEPPER */}
         <div className="stepper-wrapper">
-          {[1, 2, 3, 4, 5, 6].map((num, idx) => (
+          {[1, 2, 3, 4, 5].map((num, idx) => (
             <React.Fragment key={num}>
               {idx > 0 && (
                 <div className={`step-line ${pasoActual >= num ? "active" : ""}`} />
@@ -390,20 +365,13 @@ export default function LunchBuilder({
 
           {pasoActual === 4 && (
             <div className="step-content">
-              <label className="step-label">Adicionales (Sopas & Ensaladas)</label>
+              <label className="step-label">Adicionales (Sopas y Bebidas)</label>
               {renderGridOpciones(datosAdicionalesModal || [], adicional, setAdicional, true)}
             </div>
           )}
 
+          {/* PASO 5 - RESUMEN TIPO TARJETA */}
           {pasoActual === 5 && (
-            <div className="step-content">
-              <label className="step-label">Bebida Incluida</label>
-              {renderGridOpciones(DatosBebidas, bebida, setBebida, true)}
-            </div>
-          )}
-
-          {/* PASO 6 - RESUMEN TIPO TARJETA */}
-          {pasoActual === 6 && (
             <div className="lb-summary-card">
               <div className="lb-summary-header">
                 <h2 className="lb-summary-title">Productos en Pedido</h2>
@@ -458,15 +426,14 @@ export default function LunchBuilder({
                               <div className="lb-item-main">
                                 <span className="lb-item-name">{alm.nombre}</span>
                                 <span className="lb-item-details-pill">
-                                  {alm.principio} • {alm.proteina} • {alm.acompanamiento} •{" "}
-                                  {alm.bebida}
+                                  {alm.principio} • {alm.proteina} • {alm.acompanamiento}
                                 </span>
                               </div>
                             </div>
 
                             <div className="lb-item-right">
                               <span className="lb-item-price">
-                                {(alm.precioBase || 22500).toLocaleString("es-CO")} $
+                                {formatPrice(alm.precioBase || 13000)} $
                               </span>
 
                               <button
@@ -529,7 +496,7 @@ export default function LunchBuilder({
 
                               <div className="lb-item-right">
                                 <span className="lb-item-price">
-                                  {(alm.precioAdicional || 0).toLocaleString("es-CO")} $
+                                  {formatPrice(alm.precioAdicional || 0)} $
                                 </span>
 
                                 <button
@@ -605,7 +572,7 @@ export default function LunchBuilder({
               </button>
             )}
 
-            {pasoActual < 6 && (
+            {pasoActual < 5 && (
               <button
                 type="button"
                 className="btn-action-large btn-save-large"
@@ -616,13 +583,13 @@ export default function LunchBuilder({
             )}
           </div>
 
-          {pasoActual === 6 && (
+          {pasoActual === 5 && (
             <button
               type="button"
               className="btn-action-full btn-finish-large"
               onClick={handleConfirmarPedido}
             >
-              Agregar al Carrito ({totalPedido.toLocaleString("es-CO")} $)
+              Agregar al Carrito ({formatPrice(totalPedido)} $)
             </button>
           )}
         </div>

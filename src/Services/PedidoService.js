@@ -5,20 +5,27 @@ export function toBackendPedido({ direccion, metodo_pago, notas, items }) {
     direccion,
     metodo_pago,
     notas: notas || "",
-    items: items.map((item) => ({
-      almuerzo_id: item.id,
-      cantidad: item.qty,
-      ingredientes: [
-        item.principio,
-        item.proteina,
-        item.acompanamiento,
-        item.bebida
-      ].filter(Boolean),
-      adicionales: (item.adicionales || []).map((adicional) => ({
-        adicional_id: adicional.id,
-        cantidad: adicional.cantidad || 1
-      }))
-    }))
+    items: items.map((item) => {
+      const ingredientes = item.ingredientes && item.ingredientes.length > 0
+        ? item.ingredientes.filter((codigo) => typeof codigo === "string" && codigo.length > 0 && codigo.length <= 10)
+        : [
+            String(item.principio_codigo || ""),
+            String(item.proteina_codigo || ""),
+            String(item.acompanamiento_codigo || "")
+          ].filter((codigo) => codigo && codigo.length > 0 && codigo.length <= 10);
+
+      return {
+        almuerzo_id: parseInt(item.almuerzo_id, 10) || 1,
+        cantidad: Number(item.cantidad) || 1,
+        ingredientes,
+        adicionales: (item.adicionales || [])
+          .filter((adicional) => adicional && adicional.adicional_id != null)
+          .map((adicional) => ({
+            adicional_id: Number(adicional.adicional_id),
+            cantidad: Number(adicional.cantidad) || 1
+          }))
+      };
+    })
   };
 }
 

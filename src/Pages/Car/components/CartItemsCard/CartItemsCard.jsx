@@ -1,5 +1,6 @@
 import { FaPlus, FaTrash, FaTruck, FaPen, FaSliders, FaCheck, FaBan } from "react-icons/fa6";
 import SectionCard from "../../../../Components/SectionCard/SectionCard";
+import { formatPrice } from "../../../../Utils/formatPrice.js";
 import "./CartItemsCard.css";
 
 export default function CartItemsCard({
@@ -70,7 +71,7 @@ export default function CartItemsCard({
 
                       <div className="car-item-actions-wrapper">
                         <span className="car-item-price">
-                          {(item.precio * item.qty).toLocaleString()} $
+                          {formatPrice(item.precio * item.qty)} $
                         </span>
 
                         {modoEdicionPedido ? (
@@ -236,20 +237,20 @@ export default function CartItemsCard({
             <div className="car-financial-summary">
               <div className="car-summary-row">
                 <span>Subtotal platos:</span>
-                <span>{subtotalCarrito.toLocaleString()} $</span>
+                <span>{formatPrice(subtotalCarrito)} $</span>
               </div>
               <div className="car-summary-row">
                 <span>Costo de domicilio:</span>
-                <span>{costoEnvio.toLocaleString()} $</span>
+                <span>{formatPrice(costoEnvio)} $</span>
               </div>
               <div className="car-summary-row total">
                 <span>Total a Pagar:</span>
-                <span className="car-total-price">{totalConEnvio.toLocaleString()} $</span>
+                <span className="car-total-price">{formatPrice(totalConEnvio)} $</span>
               </div>
             </div>
 
             <button type="button" onClick={onAbrirPago} className="btn-pay-now">
-              <FaTruck size={19} /> Proceder al Pago ({totalConEnvio.toLocaleString()} $)
+              <FaTruck size={19} /> Proceder al Pago ({formatPrice(totalConEnvio)} $)
             </button>
 
             <div className="car-sub-actions-desktop">

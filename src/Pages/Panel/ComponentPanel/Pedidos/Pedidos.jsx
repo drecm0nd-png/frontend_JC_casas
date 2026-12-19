@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   CheckCircle2,
   Clock,
@@ -16,40 +16,45 @@ import {
   X
 } from "lucide-react";
 import "./Pedidos.css";
+import { listarPedidos, confirmarPedido, cancelarPedido, actualizarEstadoPedido } from "../../../../Services/PedidoService";
+import { useNotifications } from "../../../../Hooks/useNotifications";
+import { formatPrice } from "../../../../Utils/formatPrice.js";
 
 const ESTADO_LABELS = {
-  confirmado: "Confirmado",
   pendiente: "Pendiente",
+  confirmado: "Confirmado",
   enviado: "Enviado",
   entregado: "Entregado",
   cancelado: "Cancelado"
 };
 
 const ESTADO_DESCRIPCIONES = {
-  confirmado: "Pedido recibido y en preparación",
   pendiente: "Esperando confirmación del pedido",
+  confirmado: "Pedido recibido y en preparación",
   enviado: "En camino hacia el domicilio",
   entregado: "Pedido entregado al cliente",
   cancelado: "Pedido cancelado"
 };
 
 const ESTADO_ICONOS = {
-  confirmado: CheckCircle2,
   pendiente: Clock,
+  confirmado: CheckCircle2,
   enviado: Truck,
   entregado: CheckCircle2,
   cancelado: XCircle
 };
 
 const ESTADO_COLORES = {
-  confirmado: "#0369a1",
   pendiente: "#b45309",
+  confirmado: "#0369a1",
   enviado: "#6d28d9",
   entregado: "#15803d",
   cancelado: "#b91c1c"
 };
 
 export default function HistorialPedidos() {
+  const { notificaciones, agregarNotificacion } = useNotifications();
+
   const [activeFilter, setActiveFilter] = useState("todos");
   const [searchTerm, setSearchTerm] = useState("");
   const [expandedId, setExpandedId] = useState(null);
@@ -57,95 +62,67 @@ export default function HistorialPedidos() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalPedidoId, setModalPedidoId] = useState(null);
 
-  const [pedidos, setPedidos] = useState([
-    {
-      id: "JC-8492",
-      titulo: "Almuerzo Corriente / Ejecutivo",
-      tiempo: "10 - 15 min",
-      cliente: "Carlos Pérez",
-      telefono: "310 123 4567",
-      direccion: "Calle 30 Sur # 12-45, Soacha, Prado Vegas",
-      metodoPago: "efectivo",
-      tipoEfectivo: "billete",
-      billeteSeleccionado: 50000,
-      montoEscrito: null,
-      costoEnvio: 4000,
-      total: 30500,
-      estado: "enviado",
-      platillos: ["Almuerzo Corriente", "Sopa de Ajiaco (Adicional)"]
-    },
-    {
-      id: "JC-8495",
-      titulo: "Bandeja Paisa Especial + Jugo",
-      tiempo: "25 min",
-      cliente: "María Rodríguez",
-      telefono: "320 987 6543",
-      direccion: "Prado Vegas Cra 4 #12, Soacha",
-      metodoPago: "efectivo",
-      tipoEfectivo: "monto",
-      billeteSeleccionado: null,
-      montoEscrito: 40000,
-      costoEnvio: 4000,
-      total: 35000,
-      estado: "confirmado",
-      platillos: ["Bandeja Paisa Especial", "Jugo Natural en Leche"]
-    },
-    {
-      id: "PED-002",
-      titulo: "Carne Molida + Jugos Naturales + Sopa del día",
-      tiempo: "20 - 30 min",
-      cliente: "Laura Gómez",
-      telefono: "311 456 7890",
-      direccion: "Triunfo 1 - Soacha",
-      metodoPago: "nequi",
-      tipoEfectivo: null,
-      billeteSeleccionado: null,
-      montoEscrito: null,
-      costoEnvio: 4000,
-      total: 29000,
-      estado: "pendiente",
-      platillos: ["Carne Molida", "Jugos Naturales", "Sopa del día"]
-    },
-    {
-      id: "PED-001",
-      titulo: "Pollo Asado + Sopa del día + Ensalada",
-      tiempo: "Entregado",
-      cliente: "Andrés Martínez",
-      telefono: "314 222 3344",
-      direccion: "Ciudad Verde Conjunto Tulipán",
-      metodoPago: "daviplata",
-      tipoEfectivo: null,
-      billeteSeleccionado: null,
-      montoEscrito: null,
-      costoEnvio: 4000,
-      total: 14500,
-      estado: "entregado",
-      platillos: ["Sopa del día", "Pollo Asado", "Ensalada"]
-    },
-    {
-      id: "PED-003",
-      titulo: "Sopa del día + Carne Molida + Ensalada",
-      tiempo: "Cancelado",
-      cliente: "Alejandro Torres",
-      telefono: "315 987 6543",
-      direccion: "Hogares Soacha Torre 5",
-      metodoPago: "efectivo",
-      tipoEfectivo: "billete",
-      billeteSeleccionado: 20000,
-      montoEscrito: null,
-      costoEnvio: 4000,
-      total: 14500,
-      estado: "cancelado",
-      platillos: ["Sopa del día", "Carne Molida", "Ensalada"]
-    }
-  ]);
+  const [pedidos, setPedidos] = useState([]);
+
+  useEffect(() => {
+    const cargarPedidos = async () => {
+      try {
+        const lista = await listarPedidos();
+        setPedidos(lista);
+      } catch (err) {
+        console.error("Error cargando pedidos:", err);
+        setPedidos([]);
+      }
+    };
+    cargarPedidos();
+  }, []);
 
   const pedidoParaModal = pedidos.find((p) => p.id === modalPedidoId);
 
-  const handleStatusChange = (id, newStatus) => {
-    setPedidos((prev) =>
-      prev.map((p) => (p.id === id ? { ...p, estado: newStatus } : p))
-    );
+  const transicionesValidas = {
+    pendiente: ["confirmado", "cancelado"],
+    confirmado: ["enviado", "cancelado"],
+    enviado: ["entregado"],
+    entregado: [],
+    cancelado: []
+  };
+
+  const esTransicionValida = (estadoActual, nuevoEstado) =>
+    transicionesValidas[estadoActual]?.includes(nuevoEstado) ?? false;
+
+  const handleStatusChange = async (id, newStatus) => {
+    const pedido = pedidos.find((p) => p.id === id);
+    if (!pedido) return;
+
+    try {
+      if (newStatus === "confirmado") {
+        await confirmarPedido(id);
+      } else if (newStatus === "cancelado") {
+        await cancelarPedido(id, "Cancelado desde el panel");
+      } else {
+        await actualizarEstadoPedido(id, newStatus);
+      }
+
+      const listaActualizada = await listarPedidos();
+      setPedidos(listaActualizada);
+
+      const notificacionPedido = {
+        id: Date.now(),
+        titulo: `Pedido #${id} ${ESTADO_LABELS[newStatus] || newStatus}`,
+        mensaje: `El estado de tu pedido #${id} cambió a ${ESTADO_LABELS[newStatus] || newStatus}.`,
+        fecha: new Date().toISOString(),
+        leida: false
+      };
+      try {
+        const previas = JSON.parse(localStorage.getItem("notificaciones_jcasas") || "[]");
+        localStorage.setItem("notificaciones_jcasas", JSON.stringify([notificacionPedido, ...previas]));
+      } catch {}
+      window.dispatchEvent(new Event("jcasas:notificaciones"));
+      window.dispatchEvent(new Event("jcasas:pedidos_actualizados"));
+    } catch (err) {
+      alert(err.message || "No se pudo cambiar el estado del pedido.");
+    }
+
     setIsModalOpen(false);
     setModalPedidoId(null);
   };
@@ -176,10 +153,10 @@ export default function HistorialPedidos() {
       return pedido.metodoPago.toUpperCase();
     }
     if (pedido.tipoEfectivo === "billete" && pedido.billeteSeleccionado) {
-      return `Efectivo — Billete de ${pedido.billeteSeleccionado.toLocaleString("es-CO")} $`;
+      return `Efectivo — Billete de ${formatPrice(pedido.billeteSeleccionado)} $`;
     }
     if (pedido.tipoEfectivo === "monto" && pedido.montoEscrito) {
-      return `Efectivo — Monto ingresado: ${pedido.montoEscrito.toLocaleString("es-CO")} $`;
+      return `Efectivo — Monto ingresado: ${formatPrice(pedido.montoEscrito)} $`;
     }
     return "Efectivo";
   };
@@ -191,7 +168,7 @@ export default function HistorialPedidos() {
     const matchesSearch =
       p.cliente.toLowerCase().includes(term) ||
       p.direccion.toLowerCase().includes(term) ||
-      p.id.toLowerCase().includes(term) ||
+      p.id.toString().toLowerCase().includes(term) ||
       p.titulo.toLowerCase().includes(term);
     return matchesFilter && matchesSearch;
   });
@@ -230,21 +207,21 @@ export default function HistorialPedidos() {
             </button>
             <button
               type="button"
-              className={`pill-button filter-pill--confirmado ${activeFilter === "confirmado" ? "active" : ""}`}
-              onClick={() => setActiveFilter("confirmado")}
-              aria-label="Confirmados"
-            >
-              <CheckCircle2 size={16} className="filter-pill-icon" />
-              <span className="filter-pill-text">Confirmados</span>
-            </button>
-            <button
-              type="button"
               className={`pill-button filter-pill--pendiente ${activeFilter === "pendiente" ? "active" : ""}`}
               onClick={() => setActiveFilter("pendiente")}
               aria-label="Pendientes"
             >
               <Clock size={16} className="filter-pill-icon" />
               <span className="filter-pill-text">Pendientes</span>
+            </button>
+            <button
+              type="button"
+              className={`pill-button filter-pill--confirmado ${activeFilter === "confirmado" ? "active" : ""}`}
+              onClick={() => setActiveFilter("confirmado")}
+              aria-label="Confirmados"
+            >
+              <CheckCircle2 size={16} className="filter-pill-icon" />
+              <span className="filter-pill-text">Confirmados</span>
             </button>
             <button
               type="button"
@@ -278,7 +255,11 @@ export default function HistorialPedidos() {
 
         {/* Lista con la tarjeta de Pedidos en Curso del Carrito */}
         <div className="pedidos-list">
-          {filteredPedidos.map((pedido) => {
+          {filteredPedidos.length === 0 ? (
+            <div className="pedidos-empty">
+              <p>Sin pedidos registrados.</p>
+            </div>
+          ) : filteredPedidos.map((pedido) => {
             const isExpanded = expandedId === pedido.id;
             const isEnCurso = ["pendiente", "confirmado", "enviado"].includes(
               pedido.estado
@@ -363,7 +344,7 @@ export default function HistorialPedidos() {
                     Tiempo est: <strong>{pedido.tiempo}</strong>
                   </span>
                   <span className="car-order-amount">
-                    {pedido.total.toLocaleString("es-CO")} $
+                    {formatPrice(pedido.total)} $
                   </span>
                 </div>
 
@@ -417,7 +398,7 @@ export default function HistorialPedidos() {
                         <span className="detail-label">Costo de Envío</span>
                         <span className="detail-value flex-align">
                           <Truck size={14} />{" "}
-                          {pedido.costoEnvio.toLocaleString("es-CO")} $
+                          {formatPrice(pedido.costoEnvio)} $
                         </span>
                       </div>
 
@@ -428,7 +409,7 @@ export default function HistorialPedidos() {
                         <span className="detail-value flex-align">
                           <Receipt size={14} />{" "}
                           <strong>
-                            {pedido.total.toLocaleString("es-CO")} $
+                            {formatPrice(pedido.total)} $
                           </strong>
                         </span>
                       </div>
@@ -490,6 +471,7 @@ export default function HistorialPedidos() {
                     const EstadoIcon = ESTADO_ICONOS[estadoKey];
                     const descripcion = ESTADO_DESCRIPCIONES[estadoKey];
                     const esActual = pedidoParaModal.estado === estadoKey;
+                    const permitido = esTransicionValida(pedidoParaModal.estado, estadoKey);
 
                     return (
                       <button

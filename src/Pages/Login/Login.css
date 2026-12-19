@@ -237,6 +237,40 @@
 }
 
 /* ==========================================
+    Mensaje de error de validación
+   ========================================== */
+.error-message {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  margin-top: 0.5rem;
+  background-color: rgba(214, 39, 40, 0.10);
+  border: 1px solid var(--color-stroke);
+  border-radius: 0.85rem;
+  color: var(--color-header);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-medium);
+  text-align: left;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.error-message::before {
+  content: "⚠";
+  font-size: 1rem;
+  line-height: 1;
+}
+
+@media (max-width: 768px) {
+  .error-message {
+    padding: 0.6rem 0.9rem;
+    font-size: 0.8rem;
+    border-radius: 0.7rem;
+  }
+}
+
+/* ==========================================
     Enlace y Botones de Acción (Botones cafés)
    ========================================== */
 .forgot-password-container {

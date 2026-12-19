@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../Hooks/UseAuth.js";
+import { AuthService } from "../../Services/AuthService.js";
 import Button from "../../Components/Button/Button.jsx";
 import AuthTabs from "../../Components/Auth/AuthTabs/AuthTabs.jsx";
 import RecuperarContrasena from "./RecuperarContrasena.jsx";
@@ -19,6 +20,7 @@ function Login() {
 
   // Estado para la modal
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [error, setError] = useState("");
 
   if (isAuthenticated) {
     return <Navigate to={destination} replace />;
@@ -28,20 +30,26 @@ function Login() {
     setMostrarContrasena((prevState) => !prevState);
   };
 
-  // Validación temporal para desarrollo frontend (acepta cualquier credencial no vacía)
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
+    setError("");
 
-    if (email.trim() !== "" && contrasena.trim() !== "") {
-      const userName = email.split("@")[0];
-      const name = userName.trim() || "Usuario de demostración";
-
-      setShakeBtn(false);
-      login({ name, email: email.trim() });
-      navigate(destination, { replace: true });
-    } else {
+    if (email.trim() === "" || contrasena.trim() === "") {
       setShakeBtn(true);
       setTimeout(() => setShakeBtn(false), 500);
+      setError("Por favor, completa todos los campos.");
+      return;
+    }
+
+    try {
+      setShakeBtn(false);
+      const usuarioAutenticado = await AuthService.login(email.trim(), contrasena);
+      login(usuarioAutenticado);
+      navigate(destination, { replace: true });
+    } catch (err) {
+      setShakeBtn(true);
+      setTimeout(() => setShakeBtn(false), 500);
+      setError(err.message || "Correo o contraseña incorrectos.");
     }
   };
 
@@ -146,6 +154,12 @@ function Login() {
                   </button>
                 </div>
               </div>
+
+              {error && (
+                <div className="error-message" role="alert">
+                  {error}
+                </div>
+              )}
 
               {/* Enlace que activa la modal */}
               <div className="forgot-password-container">

@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { FaPrint, FaReceipt } from "react-icons/fa6";
+import { formatPrice } from "../../../../Utils/formatPrice.js";
 import "./Impresion.css";
 
 // Historial de ejemplo con fechas y montos
@@ -197,7 +198,7 @@ export default function Impresion() {
 
                     <div className="item-info-right">
                       <span className="price-tag-view">
-                        ${item.total.toLocaleString()}
+                        ${formatPrice(item.total)}
                       </span>
                       <span className="status-pill active">{item.estado}</span>
                       <span

@@ -1,19 +1,5 @@
-import { useState } from "react";
-
-const DATOS_PRINCIPIO = [
-  { id: 1, imagen: "Frijoles", titulo: "Frijoles Guisados", descripcion: "Guisados estilo Tradicional." },
-  { id: 2, imagen: "Lentejas", titulo: "Lentejas Caseras", descripcion: "Con ahogado de la casa." }
-];
-
-const DATOS_PROTEINA = [
-  { id: 1, imagen: "Carne", titulo: "Carne Asada", descripcion: "Corte magro a la plancha." },
-  { id: 2, imagen: "Pechuga", titulo: "Pechuga a la plancha", descripcion: "Fileteada con sazon casera." }
-];
-
-const DATOS_ACOMPANAMIENTO = [
-  { id: 1, imagen: "Arroz", titulo: "Arroz Blanco", descripcion: "Porcion tradicional de la casa." },
-  { id: 2, imagen: "Platano/Ensalada", titulo: "Tajada o Ensalada", descripcion: "Maduro frito o ensalda fresca." }
-];
+import { useState, useEffect, useCallback } from "react";
+import { MenuService, extraerLista, categoriaANombre, normalizarTexto } from "../Services/MenuService";
 
 export function useMenuState() {
   const [openPrincipio, setOpenPrincipio] = useState(false);
@@ -22,6 +8,13 @@ export function useMenuState() {
 
   const [modalAbierto, setModalAbierto] = useState(false);
   const [itemSeleccionado, setItemSeleccionado] = useState(null);
+
+  const [datosPrincipio, setDatosPrincipio] = useState([]);
+  const [datosProteina, setDatosProteina] = useState([]);
+  const [datosAcompanamiento, setDatosAcompanamiento] = useState([]);
+  const [datosAdicionales, setDatosAdicionales] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   const handleAbrirModal = (item) => {
     setItemSeleccionado(item);
@@ -33,10 +26,74 @@ export function useMenuState() {
     setItemSeleccionado(null);
   };
 
+  const cargarIngredientes = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const data = await MenuService.getIngredientes();
+      const lista = extraerLista(data);
+
+      const principio = [];
+      const proteina = [];
+      const acompanamiento = [];
+
+      lista.forEach((ing) => {
+        const nombreCat = categoriaANombre(
+          ing.categoria_nombre ?? ing.categoria_display ?? ing.categoria_id ?? ing.categoria
+        );
+        const normalizado = normalizarTexto(nombreCat);
+        const item = {
+          id: ing.id,
+          codigo: ing.codigo ?? "",
+          imagen: ing.imagen ?? "",
+          titulo: ing.nombre ?? ing.titulo ?? "",
+          descripcion: ing.descripcion ?? "",
+          categoria: nombreCat,
+          ...ing,
+        };
+        if (normalizado === "principio") principio.push(item);
+        else if (normalizado === "proteina") proteina.push(item);
+        else if (normalizado === "acompanamiento") acompanamiento.push(item);
+      });
+
+      setDatosPrincipio(principio);
+      setDatosProteina(proteina);
+      setDatosAcompanamiento(acompanamiento);
+
+      const dataAdicionales = await MenuService.getAdicionales();
+      const listaAdicionales = extraerLista(dataAdicionales).map((ad) => ({
+        id: ad.id,
+        nombre: ad.nombre ?? "",
+        descripcion: ad.descripcion ?? "",
+        precio: Number(ad.precio ?? 0),
+        imagen: ad.imagen ?? "",
+        disponibilidad: ad.disponible ?? ad.disponibilidad ?? true,
+        cantidad: ad.cantidad ?? 0,
+        ...ad,
+      }));
+      setDatosAdicionales(listaAdicionales);
+    } catch (err) {
+      setError(err.message || "Error al cargar los ingredientes");
+      console.error("Error cargando ingredientes:", err);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    const id = setTimeout(() => {
+      cargarIngredientes();
+    }, 0);
+    return () => clearTimeout(id);
+  }, [cargarIngredientes]);
+
   return {
-    datosPrincipio: DATOS_PRINCIPIO,
-    datosProteina: DATOS_PROTEINA,
-    datosAcompanamiento: DATOS_ACOMPANAMIENTO,
+    datosPrincipio,
+    datosProteina,
+    datosAcompanamiento,
+    datosAdicionales,
+    loading,
+    error,
     openPrincipio,
     setOpenPrincipio,
     openProteina,
@@ -46,6 +103,6 @@ export function useMenuState() {
     modalAbierto,
     itemSeleccionado,
     handleAbrirModal,
-    handleCerrarModal
+    handleCerrarModal,
   };
 }

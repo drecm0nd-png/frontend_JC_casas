@@ -2,46 +2,8 @@ import { useState } from "react";
 import { FaCrown, FaMagnifyingGlass, FaUser } from "react-icons/fa6";
 import "./Permisos.css";
 
-const USERS_DATA = [
-  {
-    id: "USR-001",
-    nombre: "Carlos Mendoza",
-    email: "carlos.mendoza@email.com",
-    rol: "administrador",
-    estado: "Activo",
-  },
-  {
-    id: "USR-002",
-    nombre: "Laura Restrepo",
-    email: "laura.restrepo@email.com",
-    rol: "cliente",
-    estado: "Activo",
-  },
-  {
-    id: "USR-003",
-    nombre: "Alejandro Torres",
-    email: "alejandro.torres@email.com",
-    rol: "cliente",
-    estado: "Activo",
-  },
-  {
-    id: "USR-004",
-    nombre: "Mariana Gómez",
-    email: "mariana.gomez@email.com",
-    rol: "cliente",
-    estado: "Inactivo",
-  },
-  {
-    id: "USR-005",
-    nombre: "Santiago Ramírez",
-    email: "santiago.ramirez@email.com",
-    rol: "cliente",
-    estado: "Activo",
-  },
-];
-
 export default function Permisos() {
-  const [usuarios, setUsuarios] = useState(USERS_DATA);
+  const [usuarios, setUsuarios] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [activeFilter, setActiveFilter] = useState("todos");
   const [selectedUser, setSelectedUser] = useState(null);

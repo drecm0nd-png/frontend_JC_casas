@@ -1,66 +1,11 @@
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { FaGlassWater, FaBowlFood, FaPen, FaTrash, FaTriangleExclamation } from "react-icons/fa6";
+import { MenuService, extraerLista } from "../../../../../Services/MenuService";
+import { formatPrice } from "../../../../../Utils/formatPrice.js";
 import "./InventarioAd.css";
 
-const INITIAL_ADICIONALES = [
-  {
-    id: 1,
-    nombre: "Sopa de Ajiaco Santafereño",
-    descripcion: "Con pollo, mazorca, alcaparras y crema de leche.",
-    categoria: "Sopas & Ensaladas",
-    precio: 8000,
-    cantidad: 15,
-    disponible: true,
-  },
-  {
-    id: 2,
-    nombre: "Sopa de Sancocho",
-    descripcion: "Sopa especial con plátano, yuca y verdura fresca.",
-    categoria: "Sopas & Ensaladas",
-    precio: 7500,
-    cantidad: 10,
-    disponible: true,
-  },
-  {
-    id: 3,
-    nombre: "Ensalada Especial",
-    descripcion: "Aguacate, maíz dulce, queso y lechugas.",
-    categoria: "Sopas & Ensaladas",
-    precio: 6500,
-    cantidad: 12,
-    disponible: true,
-  },
-  {
-    id: 4,
-    nombre: "Jugos Naturales",
-    descripcion: "Maracuyá, Mora, Mango o Lulo en agua o leche.",
-    categoria: "Bebidas",
-    precio: 4000,
-    cantidad: 25,
-    disponible: true,
-  },
-  {
-    id: 5,
-    nombre: "Limonada Cerezada",
-    descripcion: "Refrescante limonada recién preparada con hielo.",
-    categoria: "Bebidas",
-    precio: 5500,
-    cantidad: 18,
-    disponible: true,
-  },
-  {
-    id: 6,
-    nombre: "Gaseosas y Refrescos",
-    descripcion: "Coca-Cola, Sprite, Colombiana o Postobón personal.",
-    categoria: "Bebidas",
-    precio: 3500,
-    cantidad: 30,
-    disponible: true,
-  },
-];
-
 export default function AdicionalesM() {
-  const [adicionales, setAdicionales] = useState(INITIAL_ADICIONALES);
+  const [adicionales, setAdicionales] = useState([]);
   const [filterCategory, setFilterCategory] = useState("Todos");
   const [expandedId, setExpandedId] = useState(null);
 
@@ -68,64 +13,176 @@ export default function AdicionalesM() {
   const [editingItem, setEditingItem] = useState(null);
   const [tempNombre, setTempNombre] = useState("");
   const [tempDesc, setTempDesc] = useState("");
-  const [tempCategoria, setTempCategoria] = useState("Sopas & Ensaladas");
   const [tempPrecio, setTempPrecio] = useState(0);
 
   // Estados para Modal de Añadir Nuevo Adicional
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [newNombre, setNewNombre] = useState("");
-  const [newDesc, setNewDesc] = useState("");
-  const [newCategoria, setNewCategoria] = useState("Sopas & Ensaladas");
   const [newPrecio, setNewPrecio] = useState(5000);
-  const [newCantidad, setNewCantidad] = useState(15);
+
+  // Estados de carga/error del alta
+  const [addLoading, setAddLoading] = useState(false);
+  const [addError, setAddError] = useState(null);
 
   // Estados para Modal de Eliminación
   const [deletingId, setDeletingId] = useState(null);
 
-  const updateCantidad = (id, delta, e) => {
-    e.stopPropagation();
-    setAdicionales((prev) =>
-      prev.map((item) => {
-        if (item.id === id) {
-          const nuevaCant = Math.max(0, item.cantidad + delta);
-          return {
-            ...item,
-            cantidad: nuevaCant,
-            disponible: nuevaCant > 0 ? item.disponible : false,
-          };
-        }
-        return item;
-      }),
-    );
-  };
+  const cargarAdicionales = useCallback(async () => {
+    try {
+      const data = await MenuService.getAdicionales();
+      const lista = extraerLista(data).map((ad) => ({
+        id: ad.id,
+        nombre: ad.nombre ?? "",
+        descripcion: ad.descripcion ?? "",
+        precio: Number(ad.precio ?? 0),
+        cantidad: ad.cantidad ?? 0,
+        disponible: ad.disponible ?? ad.disponibilidad ?? true,
+        categoria: ad.categoria ?? "Sopas & Ensaladas",
+      }));
+      setAdicionales(lista);
+    } catch (err) {
+      setAddError(err.message || "Error al cargar los adicionales");
+      console.error("Error cargando adicionales:", err);
+    }
+  }, []);
 
-  const toggleDisponible = (id, e) => {
+  useEffect(() => {
+    const id = setTimeout(() => {
+      cargarAdicionales();
+    }, 0);
+    return () => clearTimeout(id);
+  }, [cargarAdicionales]);
+
+  const toggleDisponible = async (id, e) => {
     e.stopPropagation();
     setAdicionales((prev) =>
       prev.map((item) =>
         item.id === id ? { ...item, disponible: !item.disponible } : item,
       ),
     );
+
+    try {
+      const item = adicionales.find((i) => i.id === id);
+      if (item) {
+        await MenuService.editarAdicional(id, {
+          nombre: item.nombre,
+          descripcion: item.descripcion,
+          precio: item.precio,
+          disponible: !item.disponible,
+        });
+      }
+    } catch (err) {
+      console.error("Error actualizando disponibilidad:", err);
+    }
   };
 
-  const handleAddSubmit = (e) => {
-    e.preventDefault();
-    const nuevoAdicional = {
-      id: Date.now(),
-      nombre: newNombre,
-      descripcion: newDesc,
-      categoria: newCategoria,
-      precio: Number(newPrecio),
-      cantidad: Number(newCantidad),
-      disponible: Number(newCantidad) > 0,
-    };
+  const updateCantidad = async (id, delta, e) => {
+    if (e) e.stopPropagation();
+    setAdicionales((prev) =>
+      prev.map((item) => {
+        if (item.id === id) {
+          const nuevaCant = Math.max(0, item.cantidad + delta);
+          const disponible = nuevaCant > 0;
+          return {
+            ...item,
+            cantidad: nuevaCant,
+            disponible,
+          };
+        }
+        return item;
+      }),
+    );
 
-    setAdicionales([nuevoAdicional, ...adicionales]);
-    setIsAddModalOpen(false);
-    setNewNombre("");
-    setNewDesc("");
-    setNewPrecio(5000);
-    setNewCantidad(15);
+    try {
+      const item = adicionales.find((i) => i.id === id);
+      if (item) {
+        const nuevaCant = Math.max(0, item.cantidad + delta);
+        await MenuService.editarAdicional(id, {
+          nombre: item.nombre,
+          descripcion: item.descripcion,
+          precio: item.precio,
+          cantidad: nuevaCant,
+          disponible: nuevaCant > 0,
+        });
+      }
+    } catch (err) {
+      console.error("Error ajustando stock:", err);
+    }
+  };
+
+  const handleStockChange = async (id, value, e) => {
+    e.stopPropagation();
+    const nuevaCant = Math.max(0, Number(value) || 0);
+    const disponible = nuevaCant > 0;
+    setAdicionales((prev) =>
+      prev.map((item) =>
+        item.id === id
+          ? { ...item, cantidad: nuevaCant, disponible }
+          : item,
+      ),
+    );
+
+    try {
+      const item = adicionales.find((i) => i.id === id);
+      if (item) {
+        await MenuService.editarAdicional(id, {
+          nombre: item.nombre,
+          descripcion: item.descripcion,
+          precio: item.precio,
+          cantidad: nuevaCant,
+          disponible: nuevaCant > 0,
+        });
+      }
+    } catch (err) {
+      console.error("Error guardando stock:", err);
+    }
+  };
+
+  const handleStockKeyDown = (id, e) => {
+    if (e.key === "Enter") {
+      e.stopPropagation();
+      e.target.blur();
+    }
+  };
+
+  const handleAddSubmit = async (e) => {
+    e.preventDefault();
+    setAddLoading(true);
+    setAddError(null);
+
+    try {
+      const idAdicional = `AD${Date.now().toString().slice(-3)}`;
+      const creado = await MenuService.crearAdicional({
+        id_adicional: idAdicional,
+        nombre: newNombre.trim(),
+        descripcion: newNombre.trim(),
+        precio: Number(newPrecio),
+      });
+
+      const itemCreado = {
+        id: creado.id || creado.id_adicional || Date.now(),
+        codigo: creado.id_adicional || idAdicional,
+        nombre: creado.nombre || newNombre,
+        descripcion: creado.descripcion ?? newNombre.trim(),
+        precio: Number(creado.precio ?? newPrecio),
+        cantidad: 0,
+        disponible: creado.disponible ?? true,
+        categoria: "Sopas & Ensaladas",
+      };
+
+      setAdicionales((prev) => [itemCreado, ...prev]);
+      setIsAddModalOpen(false);
+      setNewNombre("");
+      setNewPrecio(5000);
+    } catch (err) {
+      const detalle = err.validationErrors
+        ? `${err.message}\n${JSON.stringify(err.validationErrors)}`
+        : err.message;
+      setAddError(detalle || "Error al crear el adicional");
+      console.error("Error creando adicional:", err);
+    } finally {
+      setAddLoading(false);
+    }
   };
 
   const handleEditClick = (item, e) => {
@@ -133,26 +190,37 @@ export default function AdicionalesM() {
     setEditingItem(item);
     setTempNombre(item.nombre);
     setTempDesc(item.descripcion);
-    setTempCategoria(item.categoria);
     setTempPrecio(item.precio);
   };
 
-  const handleSaveEdit = (e) => {
+  const handleSaveEdit = async (e) => {
     e.preventDefault();
-    setAdicionales((prev) =>
-      prev.map((item) =>
-        item.id === editingItem.id
-          ? {
-              ...item,
-              nombre: tempNombre,
-              descripcion: tempDesc,
-              categoria: tempCategoria,
-              precio: Number(tempPrecio),
-            }
-          : item,
-      ),
-    );
-    setEditingItem(null);
+    if (!editingItem) return;
+
+    try {
+      const respuesta = await MenuService.editarAdicional(editingItem.id, {
+        nombre: tempNombre.trim(),
+        descripcion: tempDesc.trim(),
+        precio: Number(tempPrecio),
+      });
+
+      setAdicionales((prev) =>
+        prev.map((item) =>
+          item.id === editingItem.id
+            ? {
+                ...item,
+                nombre: respuesta?.nombre ?? tempNombre,
+                descripcion: respuesta?.descripcion ?? tempDesc,
+                precio: Number(respuesta?.precio ?? tempPrecio),
+              }
+            : item,
+        ),
+      );
+    } catch (err) {
+      console.error("Error editando adicional:", err);
+    } finally {
+      setEditingItem(null);
+    }
   };
 
   const handleDeleteClick = (id, e) => {
@@ -160,10 +228,17 @@ export default function AdicionalesM() {
     setDeletingId(id);
   };
 
-  const confirmDelete = () => {
-    setAdicionales((prev) => prev.filter((item) => item.id !== deletingId));
-    if (expandedId === deletingId) setExpandedId(null);
-    setDeletingId(null);
+  const confirmDelete = async () => {
+    try {
+      await MenuService.eliminarAdicional(deletingId);
+      setAdicionales((prev) => prev.filter((item) => item.id !== deletingId));
+      if (expandedId === deletingId) setExpandedId(null);
+    } catch (err) {
+      alert(`Error eliminando adicional: ${err.message}`);
+      console.error("Error eliminando adicional:", err);
+    } finally {
+      setDeletingId(null);
+    }
   };
 
   const toggleExpand = (id) => {
@@ -196,6 +271,12 @@ export default function AdicionalesM() {
         </button>
       </div>
 
+      {addError && (
+        <div className="adicionales-error" style={{ color: "#b91c1c", marginBottom: "0.75rem", fontSize: "0.85rem", paddingLeft: "1rem" }}>
+          {addError}
+        </div>
+      )}
+
       {/* Toolbar y Filtros */}
       <div className="cards-section-wrapper">
         <div className="table-toolbar">
@@ -215,7 +296,11 @@ export default function AdicionalesM() {
 
         {/* Tarjetas Desplegables */}
         <div className="cards-accordion-list">
-          {itemsFiltrados.map((item) => {
+          {itemsFiltrados.length === 0 ? (
+            <div className="adicionales-empty">
+              <p>Sin adicionales registrados.</p>
+            </div>
+          ) : itemsFiltrados.map((item) => {
             const isExpanded = expandedId === item.id;
             return (
               <div
@@ -236,7 +321,7 @@ export default function AdicionalesM() {
 
                   <div className="card-summary-badges">
                     <span className="price-tag-badge">
-                      ${item.precio.toLocaleString()}
+                      ${formatPrice(item.precio)}
                     </span>
                     <span
                       className={`badge-cat ${item.categoria === "Bebidas" ? "bebidas" : "sopas"}`}
@@ -269,21 +354,30 @@ export default function AdicionalesM() {
                       <div className="control-group">
                         <span className="control-label">Precio Unitario</span>
                         <span className="price-tag">
-                          ${item.precio.toLocaleString()}
+                          ${formatPrice(item.precio)}
                         </span>
                       </div>
 
                       <div className="control-group">
-                        <span className="control-label">
-                          Inventario / Stock
-                        </span>
+                        <span className="control-label">Inventario / Stock</span>
                         <div className="quantity-control">
                           <button
                             onClick={(e) => updateCantidad(item.id, -1, e)}
                           >
                             -
                           </button>
-                          <span>{item.cantidad}</span>
+                          <input
+                            type="text"
+                            inputMode="numeric"
+                            min="0"
+                            value={item.cantidad}
+                            onChange={(e) => {
+                              if (!/^\d*$/.test(e.target.value)) return;
+                              handleStockChange(item.id, e.target.value, e);
+                            }}
+                            onBlur={(e) => handleStockChange(item.id, e.target.value, e)}
+                            onKeyDown={(e) => handleStockKeyDown(item.id, e)}
+                          />
                           <button
                             onClick={(e) => updateCantidad(item.id, 1, e)}
                           >
@@ -334,6 +428,11 @@ export default function AdicionalesM() {
               </button>
             </div>
             <form onSubmit={handleAddSubmit} className="modal-form">
+              {addError && (
+                <div className="modal-error" style={{ color: "#b91c1c", marginBottom: "0.75rem", fontSize: "0.85rem" }}>
+                  {addError}
+                </div>
+              )}
               <div className="form-group">
                 <label>Nombre del producto:</label>
                 <input
@@ -346,49 +445,13 @@ export default function AdicionalesM() {
               </div>
 
               <div className="form-group">
-                <label>Descripción / Detalle:</label>
-                <input
-                  type="text"
-                  placeholder="Ej. Con leche condensada y helado"
-                  value={newDesc}
-                  onChange={(e) => setNewDesc(e.target.value)}
-                  required
-                />
-              </div>
-
-              <div className="form-row-dual">
-                <div className="form-group">
-                  <label>Categoría:</label>
-                  <select
-                    value={newCategoria}
-                    onChange={(e) => setNewCategoria(e.target.value)}
-                    className="modal-select"
-                  >
-                    <option value="Sopas & Ensaladas">Sopas & Ensaladas</option>
-                    <option value="Bebidas">Bebidas</option>
-                  </select>
-                </div>
-
-                <div className="form-group">
-                  <label>Precio ($):</label>
-                  <input
-                    type="number"
-                    min="0"
-                    step="500"
-                    value={newPrecio}
-                    onChange={(e) => setNewPrecio(e.target.value)}
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="form-group">
-                <label>Cantidad Inicial en Stock:</label>
+                <label>Precio ($):</label>
                 <input
                   type="number"
                   min="0"
-                  value={newCantidad}
-                  onChange={(e) => setNewCantidad(e.target.value)}
+                  step="500"
+                  value={newPrecio}
+                  onChange={(e) => setNewPrecio(e.target.value)}
                   required
                 />
               </div>
@@ -401,8 +464,8 @@ export default function AdicionalesM() {
                 >
                   Cancelar
                 </button>
-                <button type="submit" className="btn-primary">
-                  Crear Producto
+                <button type="submit" className="btn-primary" disabled={addLoading}>
+                  {addLoading ? "Guardando..." : "Crear Producto"}
                 </button>
               </div>
             </form>
@@ -448,8 +511,8 @@ export default function AdicionalesM() {
                 <div className="form-group">
                   <label>Categoría:</label>
                   <select
-                    value={tempCategoria}
-                    onChange={(e) => setTempCategoria(e.target.value)}
+                    value={editingItem.categoria ?? "Sopas & Ensaladas"}
+                    disabled
                     className="modal-select"
                   >
                     <option value="Sopas & Ensaladas">Sopas & Ensaladas</option>

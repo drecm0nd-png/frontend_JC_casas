@@ -1,153 +1,271 @@
-import { useState } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { FaBowlFood, FaDrumstickBite, FaBowlRice, FaTriangleExclamation, FaPen, FaTrash, FaFolderOpen } from "react-icons/fa6";
+import { MenuService, toBackendIngrediente, extraerLista, categoriaANombre } from "../../../../../Services/MenuService";
 import "./InventarioM.css";
 
-const INITIAL_ITEMS = [
-  {
-    id: 1,
-    nombre: "Fríjoles Guisados",
-    descripcion: "Guisados estilo tradicional",
-    categoria: "Principio",
-    cantidad: 20,
-    disponible: true,
-  },
-  {
-    id: 2,
-    nombre: "Lentejas Caseras",
-    descripcion: "Con ahogado de la casa",
-    categoria: "Principio",
-    cantidad: 15,
-    disponible: true,
-  },
-  {
-    id: 3,
-    nombre: "Carne Asada",
-    descripcion: "Corte magro a la plancha",
-    categoria: "Proteína",
-    cantidad: 12,
-    disponible: true,
-  },
-  {
-    id: 4,
-    nombre: "Pechuga a la Plancha",
-    descripcion: "Fileteada con sazón casera",
-    categoria: "Proteína",
-    cantidad: 8,
-    disponible: true,
-  },
-  {
-    id: 5,
-    nombre: "Arroz Blanco",
-    descripcion: "Porción tradicional de la casa",
-    categoria: "Acompañamiento",
-    cantidad: 30,
-    disponible: true,
-  },
-  {
-    id: 6,
-    nombre: "Tajada o Ensalada",
-    descripcion: "Maduro frito o ensalada fresca",
-    categoria: "Acompañamiento",
-    cantidad: 4,
-    disponible: true,
-  },
-];
-
 export default function InventarioM() {
-  const [items, setItems] = useState(INITIAL_ITEMS);
+  const [items, setItems] = useState([]);
   const [filterCategory, setFilterCategory] = useState("Todos");
   const [expandedId, setExpandedId] = useState(null);
 
   // Estados para el Modal de Edición
   const [editingItem, setEditingItem] = useState(null);
   const [tempNombre, setTempNombre] = useState("");
-  const [tempDesc, setTempDesc] = useState("");
   const [tempCategoria, setTempCategoria] = useState("Principio");
   const [tempIcono, setTempIcono] = useState("Principio");
 
   // Estados para el Modal de Añadir Nuevo Elemento
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [newNombre, setNewNombre] = useState("");
-  const [newDesc, setNewDesc] = useState("");
   const [newCategoria, setNewCategoria] = useState("Principio");
   const [newCantidad, setNewCantidad] = useState(10);
+
+  // Estados de carga/error del alta
+  const [addLoading, setAddLoading] = useState(false);
+  const [addError, setAddError] = useState(null);
 
   // Estados para el Modal de Confirmación de Eliminación
   const [deletingId, setDeletingId] = useState(null);
 
-  const updateCantidad = (id, delta, e) => {
-    e.stopPropagation();
+  const cargarIngredientes = useCallback(async () => {
+    try {
+      const data = await MenuService.getIngredientes();
+      const lista = extraerLista(data).map((ing) => {
+        const cantidadRaw = ing.cantidad ?? ing.stock ?? 0;
+        const cantidadNum = Number(cantidadRaw);
+        const cantidad = Number.isNaN(cantidadNum) ? 0 : cantidadNum;
+        const disponible = ing.disponibilidad ?? ing.disponible ?? cantidad > 0;
+        return {
+          ...ing,
+          cantidad,
+          disponible,
+          categoria: categoriaANombre(
+            ing.categoria_nombre ?? ing.categoria_display ?? ing.categoria_id ?? ing.categoria
+          ),
+        };
+      });
+      setItems(lista);
+    } catch (err) {
+      setAddError(err.message || "Error al cargar los ingredientes");
+      console.error("Error cargando ingredientes:", err);
+    }
+  }, []);
+
+  useEffect(() => {
+    const id = setTimeout(() => {
+      cargarIngredientes();
+    }, 0);
+    return () => clearTimeout(id);
+  }, [cargarIngredientes]);
+
+  const updateCantidad = async (id, delta, e) => {
+    if (e) e.stopPropagation();
     setItems((prev) =>
       prev.map((item) => {
         if (item.id === id) {
           const nuevaCant = Math.max(0, item.cantidad + delta);
+          const disponible = nuevaCant > 0;
           return {
             ...item,
             cantidad: nuevaCant,
-            disponible: nuevaCant > 0 ? item.disponible : false,
+            disponible,
+            disponibilidad: disponible,
           };
         }
         return item;
       }),
     );
+
+    try {
+      const item = items.find((i) => i.id === id);
+      if (item) {
+        const nuevaCant = Math.max(0, item.cantidad + delta);
+        const respuesta = await MenuService.editarIngrediente(id, {
+          nombre: item.nombre,
+          categoria: item.categoria,
+          cantidad: nuevaCant,
+          disponibilidad: nuevaCant > 0,
+        });
+        const cantidadServidor = Number(respuesta?.cantidad ?? nuevaCant);
+        const disponibleServidor = respuesta?.disponibilidad ?? cantidadServidor > 0;
+        setItems((prev) =>
+          prev.map((i) =>
+            i.id === id
+              ? { ...i, cantidad: cantidadServidor, disponible: disponibleServidor, disponibilidad: disponibleServidor }
+              : i,
+          ),
+        );
+      }
+    } catch (err) {
+      console.error("Error ajustando stock:", err);
+    }
   };
 
-  const toggleDisponible = (id, e) => {
+  const handleStockChange = async (id, value, e) => {
+    e.stopPropagation();
+    const nuevaCant = Math.max(0, Number(value) || 0);
+    const disponible = nuevaCant > 0;
+    setItems((prev) =>
+      prev.map((item) =>
+        item.id === id
+          ? { ...item, cantidad: nuevaCant, disponible, disponibilidad: disponible }
+          : item,
+      ),
+    );
+
+    try {
+      const item = items.find((i) => i.id === id);
+      if (item) {
+        const respuesta = await MenuService.editarIngrediente(id, {
+          nombre: item.nombre,
+          categoria: item.categoria,
+          cantidad: nuevaCant,
+          disponibilidad: nuevaCant > 0,
+        });
+        const cantidadServidor = Number(respuesta?.cantidad ?? nuevaCant);
+        const disponibleServidor = respuesta?.disponibilidad ?? cantidadServidor > 0;
+        setItems((prev) =>
+          prev.map((i) =>
+            i.id === id
+              ? { ...i, cantidad: cantidadServidor, disponible: disponibleServidor, disponibilidad: disponibleServidor }
+              : i,
+          ),
+        );
+      }
+    } catch (err) {
+      console.error("Error guardando stock:", err);
+    }
+  };
+
+  const handleStockKeyDown = (id, e) => {
+    if (e.key === "Enter") {
+      e.stopPropagation();
+      e.target.blur();
+    }
+  };
+
+  const toggleDisponible = async (id, e) => {
     e.stopPropagation();
     setItems((prev) =>
       prev.map((item) =>
         item.id === id ? { ...item, disponible: !item.disponible } : item,
       ),
     );
+
+    try {
+      const item = items.find((i) => i.id === id);
+      if (item) {
+        await MenuService.editarIngrediente(id, {
+          nombre: item.nombre,
+          categoria: item.categoria,
+          cantidad: item.cantidad,
+          disponibilidad: !item.disponible,
+        });
+      }
+    } catch (err) {
+      console.error("Error actualizando disponibilidad:", err);
+    }
   };
 
   // Guardar nuevo elemento
-  const handleAddSubmit = (e) => {
+  const handleAddSubmit = async (e) => {
     e.preventDefault();
-    const nuevoElemento = {
-      id: Date.now(),
-      nombre: newNombre,
-      descripcion: newDesc,
-      categoria: newCategoria,
-      cantidad: Number(newCantidad),
-      disponible: Number(newCantidad) > 0,
-    };
+    setAddLoading(true);
+    setAddError(null);
 
-    setItems([nuevoElemento, ...items]);
-    setIsAddModalOpen(false);
-    // Limpiar campos
-    setNewNombre("");
-    setNewDesc("");
-    setNewCantidad(10);
-    setNewCategoria("Principio");
+    try {
+      const CATEGORIA_ID = {
+        Principio: 1,
+        Acompañamiento: 2,
+        Proteina: 3,
+        Proteína: 3,
+      };
+
+      const codigoCorto = `ING${Date.now().toString().slice(-6)}`;
+
+      const payload = toBackendIngrediente({
+        codigo: codigoCorto,
+        categoria: CATEGORIA_ID[newCategoria] ?? 1,
+        nombre: newNombre,
+        cantidad: Number(newCantidad),
+        unidad_medida: "unidad",
+        consumo_por_almuerzo: 1,
+        disponibilidad: Number(newCantidad) > 0,
+      });
+
+      const creado = await MenuService.crearIngrediente(payload);
+
+      const itemCreado = {
+        id: creado.id || Date.now(),
+        nombre: creado.nombre || newNombre,
+        descripcion: "",
+        categoria: newCategoria,
+        cantidad: creado.cantidad ?? Number(newCantidad),
+        disponible: creado.disponibilidad ?? Number(newCantidad) > 0,
+      };
+
+      setItems((prev) => [itemCreado, ...prev]);
+      setIsAddModalOpen(false);
+      setNewNombre("");
+      setNewCantidad(10);
+      setNewCategoria("Principio");
+    } catch (err) {
+      setAddError(err.message || "Error al crear el ingrediente");
+      console.error("Error creando ingrediente:", err);
+    } finally {
+      setAddLoading(false);
+    }
   };
 
   const handleEditClick = (item, e) => {
     e.stopPropagation();
     setEditingItem(item);
     setTempNombre(item.nombre);
-    setTempDesc(item.descripcion);
     setTempCategoria(item.categoria);
     const iconoActual =
       item.categoria;
     setTempIcono(iconoActual);
   };
 
-  const handleSaveEdit = (e) => {
+  const handleSaveEdit = async (e) => {
     e.preventDefault();
-    setItems((prev) =>
-      prev.map((item) =>
-        item.id === editingItem.id
-          ? {
-              ...item,
-              nombre: tempNombre,
-              descripcion: tempDesc,
-              categoria: tempCategoria,
-            }
-          : item,
-      ),
-    );
-    setEditingItem(null);
+    if (!editingItem) return;
+
+    const CATEGORIA_ID = {
+      Principio: 1,
+      Acompañamiento: 2,
+      Proteína: 3,
+      Proteina: 3,
+    };
+
+    const payload = {
+      nombre: tempNombre.trim(),
+      categoria: CATEGORIA_ID[tempCategoria] ?? 1,
+      cantidad: Number(editingItem.cantidad ?? 0),
+      disponibilidad: Number(editingItem.cantidad ?? 0) > 0,
+    };
+
+    try {
+      const respuesta = await MenuService.editarIngrediente(editingItem.id, payload);
+
+      setItems((prev) =>
+        prev.map((item) =>
+          item.id === editingItem.id
+            ? {
+                ...item,
+                nombre: respuesta?.nombre ?? tempNombre,
+                categoria: tempCategoria,
+                cantidad: Number(respuesta?.cantidad ?? editingItem.cantidad ?? 0),
+                disponible: respuesta?.disponibilidad ?? Number(editingItem.cantidad ?? 0) > 0,
+              }
+            : item,
+        ),
+      );
+    } catch (err) {
+      console.error("Error editando ingrediente:", err);
+    } finally {
+      setEditingItem(null);
+    }
   };
 
   const handleDeleteClick = (id, e) => {
@@ -155,10 +273,17 @@ export default function InventarioM() {
     setDeletingId(id);
   };
 
-  const confirmDelete = () => {
-    setItems((prev) => prev.filter((item) => item.id !== deletingId));
-    if (expandedId === deletingId) setExpandedId(null);
-    setDeletingId(null);
+  const confirmDelete = async () => {
+    try {
+      await MenuService.eliminarIngrediente(deletingId);
+      setItems((prev) => prev.filter((item) => item.id !== deletingId));
+      if (expandedId === deletingId) setExpandedId(null);
+    } catch (err) {
+      alert(`Error eliminando ingrediente: ${err.message}`);
+      console.error("Error eliminando ingrediente:", err);
+    } finally {
+      setDeletingId(null);
+    }
   };
 
   const toggleExpand = (id) => {
@@ -208,7 +333,11 @@ export default function InventarioM() {
 
         {/* Listado de Tarjetas Desplegables */}
         <div className="cards-accordion-list">
-          {itemsFiltrados.map((item) => {
+          {itemsFiltrados.length === 0 ? (
+            <div className="inventario-empty">
+              <p>Sin elementos registrados.</p>
+            </div>
+          ) : itemsFiltrados.map((item) => {
             const isExpanded = expandedId === item.id;
             return (
               <div
@@ -231,7 +360,7 @@ export default function InventarioM() {
 
                   <div className="card-summary-badges">
                     <span
-                      className={`badge-cat ${item.categoria.toLowerCase()}`}
+                      className={`badge-cat ${String(item.categoria ?? "").toLowerCase()}`}
                     >
                       {item.categoria}
                     </span>
@@ -266,7 +395,18 @@ export default function InventarioM() {
                           >
                             -
                           </button>
-                          <span>{item.cantidad}</span>
+                          <input
+                            type="text"
+                            inputMode="numeric"
+                            min="0"
+                            value={item.cantidad}
+                            onChange={(e) => {
+                              if (!/^\d*$/.test(e.target.value)) return;
+                              handleStockChange(item.id, e.target.value, e);
+                            }}
+                            onBlur={(e) => handleStockChange(item.id, e.target.value, e)}
+                            onKeyDown={(e) => handleStockKeyDown(item.id, e)}
+                          />
                           <button
                             onClick={(e) => updateCantidad(item.id, 1, e)}
                           >
@@ -317,6 +457,11 @@ export default function InventarioM() {
               </button>
             </div>
             <form onSubmit={handleAddSubmit} className="modal-form">
+              {addError && (
+                <div className="modal-error" style={{ color: "#b91c1c", marginBottom: "0.75rem", fontSize: "0.85rem" }}>
+                  {addError}
+                </div>
+              )}
               <div className="form-group">
                 <label>Nombre del elemento:</label>
                 <input
@@ -329,17 +474,6 @@ export default function InventarioM() {
               </div>
 
               <div className="form-group">
-                <label>Descripción / Detalle:</label>
-                <input
-                  type="text"
-                  placeholder="Ej. Caldo tradicional con presa"
-                  value={newDesc}
-                  onChange={(e) => setNewDesc(e.target.value)}
-                  required
-                />
-              </div>
-
-              <div className="form-group">
                 <label>Categoría:</label>
                 <select
                   value={newCategoria}
@@ -347,7 +481,7 @@ export default function InventarioM() {
                   className="modal-select"
                 >
                   <option value="Principio">Principio</option>
-                  <option value="Proteína">Proteína</option>
+                  <option value="Proteina">Proteina</option>
                   <option value="Acompañamiento">Acompañamiento</option>
                 </select>
               </div>
@@ -371,8 +505,8 @@ export default function InventarioM() {
                 >
                   Cancelar
                 </button>
-                <button type="submit" className="btn-primary">
-                  Crear Elemento
+                <button type="submit" className="btn-primary" disabled={addLoading}>
+                  {addLoading ? "Guardando..." : "Crear Elemento"}
                 </button>
               </div>
             </form>
@@ -400,16 +534,6 @@ export default function InventarioM() {
                   type="text"
                   value={tempNombre}
                   onChange={(e) => setTempNombre(e.target.value)}
-                  required
-                />
-              </div>
-
-              <div className="form-group">
-                <label>Descripción / Detalle:</label>
-                <input
-                  type="text"
-                  value={tempDesc}
-                  onChange={(e) => setTempDesc(e.target.value)}
                   required
                 />
               </div>

@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { AuthContext } from "./AuthContext.jsx";
+import { AuthService, obtenerUsuarioGuardado } from "../Services/AuthService.js";
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(obtenerUsuarioGuardado());
 
   function login(userData) {
     setUser(userData);
@@ -12,7 +13,8 @@ export function AuthProvider({ children }) {
     setUser(userData);
   }
 
-  function logout() {
+  async function logout() {
+    await AuthService.logout();
     setUser(null);
   }
 

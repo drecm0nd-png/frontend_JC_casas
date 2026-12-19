@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { FaRotate, FaClock, FaCheck, FaTruck } from "react-icons/fa6";
 import SectionCard from "../../../../Components/SectionCard/SectionCard";
+import { formatPrice } from "../../../../Utils/formatPrice.js";
 import "./OrdersMonitorColumn.css";
 
 const ESTADOS_PASO = [
@@ -91,7 +92,7 @@ export default function OrdersMonitorColumn({ pedidosPendientes, pedidosHistoria
           </div>
           <div className="order-detail-footer">
             <span>Tiempo est: <strong>{ped.tiempo}</strong></span>
-            <span className="order-detail-amount">{ped.total.toLocaleString()} $</span>
+            <span className="order-detail-amount">{formatPrice(ped.total)} $</span>
           </div>
         </div>
       </div>
@@ -117,7 +118,7 @@ export default function OrdersMonitorColumn({ pedidosPendientes, pedidosHistoria
                   </div>
                   <div className="car-order-footer">
                     <span>Tiempo est: <strong>{ped.tiempo}</strong></span>
-                    <span className="car-order-amount">{ped.total.toLocaleString()} $</span>
+                    <span className="car-order-amount">{formatPrice(ped.total)} $</span>
                   </div>
                   {isOpen && renderPedidoDetail(ped)}
                 </div>
@@ -140,7 +141,7 @@ export default function OrdersMonitorColumn({ pedidosPendientes, pedidosHistoria
                 </div>
                 <p className="car-order-title">{ped.titulo}</p>
                 <div className="car-order-footer">
-                  <span className="car-order-amount">{ped.total.toLocaleString()} $</span>
+                  <span className="car-order-amount">{formatPrice(ped.total)} $</span>
                   <button
                     type="button"
                     onClick={() => alert(`Añadiendo de nuevo el pedido #${ped.id} al carrito...`)}

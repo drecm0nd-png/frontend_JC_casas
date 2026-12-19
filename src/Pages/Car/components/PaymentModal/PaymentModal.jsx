@@ -5,6 +5,7 @@ import lucas2 from "../../../../assets/img/Billetes/50lucas.jpg";
 import lucas3 from "../../../../assets/img/Billetes/100.jpg";
 import qrImage from "../../../../assets/icons/codeQR.webp";
 import "./PaymentModal.css";
+import { formatPrice } from "../../../../Utils/formatPrice.js";
 
 const DENOMINACIONES_EFECTIVO = [
   {
@@ -129,7 +130,7 @@ export default function PaymentModal({
         {metodoSeleccionado === "nequi" && (
           <div className="car-qr-container">
             <p>
-              Escanea el código QR con Nequi para pagar <strong>{totalConEnvio.toLocaleString()} $</strong>:
+              Escanea el código QR con Nequi para pagar <strong>{formatPrice(totalConEnvio)} $</strong>:
             </p>
             <div className="car-qr-box">
               <img src={qrImage} alt="Código QR Nequi" className="car-qr-img" />
@@ -230,7 +231,7 @@ export default function PaymentModal({
 
               {cambioEstimado !== null && (
                 <small className="car-cash-change-hint">
-                  Cambio aproximado: <strong>{cambioEstimado.toLocaleString()} $</strong>
+                  Cambio aproximado: <strong>{formatPrice(cambioEstimado)} $</strong>
                 </small>
               )}
 
@@ -238,7 +239,7 @@ export default function PaymentModal({
                 (!esMontoDiferente || montoPersonalizado.trim() !== "") &&
                 montoEfectivo < totalConEnvio && (
                   <small className="car-cash-warning-hint">
-                    El monto ingresado es menor al total ({totalConEnvio.toLocaleString()} $).
+                    El monto ingresado es menor al total ({formatPrice(totalConEnvio)} $).
                   </small>
                 )}
             </div>
@@ -252,7 +253,7 @@ export default function PaymentModal({
             disabled={metodoSeleccionado === "efectivo" && !tieneMontoValido}
             className="btn-confirm-final-pay"
           >
-            Confirmar y Enviar Pedido ({totalConEnvio.toLocaleString()} $)
+            Confirmar y Enviar Pedido ({formatPrice(totalConEnvio)} $)
           </button>
         </div>
       </div>

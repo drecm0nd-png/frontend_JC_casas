@@ -1,40 +1,17 @@
 import { useState, useEffect } from "react";
-import { crearPedido } from "../Services/PedidoService";
+import { useNotifications } from "./useNotifications";
+import { crearPedido, confirmarPedido, cancelarPedido, listarPedidos } from "../Services/PedidoService";
+import { formatearValidationErrors } from "../Services/Api";
 
-const INITIAL_ITEMS = [
-  {
-    id: 1,
-    nombre: "Almuerzo Corriente",
-    precio: 22500,
-    qty: 1,
-    principio: "Fríjoles Guisados",
-    proteina: "Carne Asada",
-    acompanamiento: "Arroz y Tajada",
-    bebida: "Jugo de Mora"
-  },
-  {
-    id: 2,
-    nombre: "Sopa de Ajiaco (Adicional)",
-    precio: 8000,
-    qty: 1
-  }
-];
-
-const INITIAL_PENDING = [
-  { id: "JC-8492", titulo: "Almuerzo Corriente / Ejecutivo", total: 30500, estado: "En Camino", tiempo: "10 - 15 min" },
-  { id: "JC-8495", titulo: "Bandeja Paisa Especial + Jugo", total: 35000, estado: "En Preparación", tiempo: "25 min" }
-];
-
-const INITIAL_HISTORY = [
-  { id: "JC-8120", titulo: "Pechuga a la Plancha + Lentejas", total: 26500, estado: "Entregado" },
-  { id: "JC-7988", titulo: "Almuerzo Corriente + Sancocho", total: 30000, estado: "Entregado" }
-];
-
-let sharedCarritoItems = INITIAL_ITEMS;
+let sharedCarritoItems = [];
 const sharedListeners = new Set();
+let creandoBorrador = false;
 
 function notifyCarritoItems(next) {
   sharedCarritoItems = next;
+  try {
+    localStorage.setItem("carrito_jcasas", JSON.stringify(next));
+  } catch {}
   sharedListeners.forEach((fn) => fn(next));
 }
 
@@ -45,7 +22,16 @@ export function useCarState() {
   const [partesDireccion, setPartesDireccion] = useState({ via: "", numero: "", lugar: "" });
   const [notaDomiciliario, setNotaDomiciliario] = useState("");
 
-  const [carritoItems, setCarritoItemsLocal] = useState(sharedCarritoItems);
+  const cargarCarritoInicial = () => {
+    try {
+      const guardado = localStorage.getItem("carrito_jcasas");
+      return guardado ? JSON.parse(guardado) : [];
+    } catch {
+      return [];
+    }
+  };
+
+  const [carritoItems, setCarritoItemsLocal] = useState(cargarCarritoInicial);
   const [itemAEliminarId, setItemAEliminarId] = useState(null);
   const [itemEditandoId, setItemEditandoId] = useState(null);
   const [tempCustom, setTempCustom] = useState({ principio: "", proteina: "", acompanamiento: "", bebida: "" });
@@ -55,13 +41,81 @@ export function useCarState() {
   const [modalPagoAbierto, setModalPagoAbierto] = useState(false);
   const [metodoSeleccionado, setMetodoSeleccionado] = useState("nequi");
 
-  const [pedidosPendientes, setPedidosPendientes] = useState(INITIAL_PENDING);
-  const [pedidosHistorial] = useState(INITIAL_HISTORY);
+  const [pedidosPendientes, setPedidosPendientes] = useState([]);
+  const [pedidosHistorial, setPedidosHistorial] = useState([]);
+  const [pedidoBorradorId, setPedidoBorradorId] = useState(() => {
+    try {
+      const guardado = localStorage.getItem("pedidoBorradorId");
+      return guardado ? guardado : null;
+    } catch {
+      return null;
+    }
+  });
+
+  const cargarPedidosCliente = async () => {
+    try {
+      const lista = await listarPedidos();
+      const pendientes = lista.filter((p) => p.estado === "confirmado" || p.estado === "enviado");
+      const historial = lista.filter((p) => p.estado === "entregado" || p.estado === "cancelado");
+      setPedidosPendientes(pendientes);
+      setPedidosHistorial(historial);
+    } catch (err) {
+      console.error("Error cargando pedidos del cliente:", err);
+    }
+  };
 
   useEffect(() => {
     sharedListeners.add((next) => setCarritoItemsLocal(next));
     return () => sharedListeners.delete((next) => setCarritoItemsLocal(next));
   }, []);
+
+  useEffect(() => {
+    cargarPedidosCliente();
+
+    const intervalo = setInterval(cargarPedidosCliente, 5000);
+
+    const handleActualizados = () => {
+      cargarPedidosCliente();
+    };
+    window.addEventListener("jcasas:pedidos_actualizados", handleActualizados);
+
+    return () => {
+      clearInterval(intervalo);
+      window.removeEventListener("jcasas:pedidos_actualizados", handleActualizados);
+    };
+  }, []);
+
+  useEffect(() => {
+    const crearPedidoBorrador = async () => {
+      if (
+        carritoItems.length === 0 ||
+        localStorage.getItem("pedidoBorradorId") ||
+        creandoBorrador
+      ) {
+        return;
+      }
+      creandoBorrador = true;
+      try {
+        const creado = await crearPedido({
+          direccion,
+          metodo_pago: "efectivo",
+          notas: notaDomiciliario,
+          items: carritoItems
+        });
+        if (creado && creado.id) {
+          setPedidoBorradorId(creado.id);
+          try {
+            localStorage.setItem("pedidoBorradorId", String(creado.id));
+          } catch {}
+        }
+      } catch (err) {
+        console.error("Error creando pedido borrador:", err);
+      } finally {
+        creandoBorrador = false;
+      }
+    };
+    crearPedidoBorrador();
+  }, [carritoItems.length, pedidoBorradorId, direccion, notaDomiciliario]);
 
   const setCarritoItems = (next) => {
     if (typeof next === "function") {
@@ -71,8 +125,8 @@ export function useCarState() {
     }
   };
 
-  const subtotalCarrito = carritoItems.reduce((acc, item) => acc + item.precio * item.qty, 0);
-  const costoEnvio = carritoItems.length > 0 ? 4000 : 0;
+  const subtotalCarrito = carritoItems.reduce((acc, item) => acc + Number(item.precio || 0) * Number(item.qty || 1), 0);
+  const costoEnvio = carritoItems.length > 0 ? 1500 : 0;
   const totalConEnvio = subtotalCarrito + costoEnvio;
 
   const confirmarEliminar = (id) => {
@@ -95,10 +149,10 @@ export function useCarState() {
   const iniciarEdicionPlato = (item) => {
     setItemEditandoId(item.id);
     setTempCustom({
-      principio: item.principio || "Fríjoles Guisados",
-      proteina: item.proteina || "Carne Asada",
-      acompanamiento: item.acompanamiento || "Arroz y Tajada",
-      bebida: item.bebida || "Jugo de Mora"
+      principio: item.principio || "",
+      proteina: item.proteina || "",
+      acompanamiento: item.acompanamiento || "",
+      bebida: item.bebida || ""
     });
   };
 
@@ -109,43 +163,104 @@ export function useCarState() {
     setItemEditandoId(null);
   };
 
-  const ejecutarCancelacionTotal = () => {
+  const { agregarNotificacion } = useNotifications();
+
+  const ejecutarCancelacionTotal = async () => {
+    const pedidoId =
+      carritoItems.length > 0 ? carritoItems[0].id : null;
+    if (pedidoBorradorId) {
+      try {
+        await cancelarPedido(pedidoBorradorId, "Cancelado desde el carrito");
+      } catch (err) {
+        console.error("Error cancelando pedido borrador:", err);
+      }
+    }
     setCarritoItems([]);
+    setPedidoBorradorId(null);
+    try {
+      localStorage.removeItem("pedidoBorradorId");
+    } catch {}
     setModoEdicionPedido(false);
     setMostrarMiniCardCancelacion(false);
+    agregarNotificacion({
+      pedidoId: pedidoBorradorId || pedidoId,
+      estado: "cancelado",
+      titulo: `Pedido #${pedidoId || "desconocido"} cancelado`,
+      mensaje: "El pedido fue cancelado por el cliente."
+    });
     alert("Pedido cancelado. Se ha notificado al domiciliario y a cocina para detener el proceso de entrega.");
   };
 
   const confirmarPagoFinal = async (detalleEfectivo) => {
     try {
-      const creado = await crearPedido({
-        direccion,
-        metodo_pago: metodoSeleccionado,
-        notas: notaDomiciliario,
-        items: carritoItems
-      });
+      let creado;
+      if (pedidoBorradorId) {
+        try {
+          await confirmarPedido(pedidoBorradorId);
+          creado = { id: pedidoBorradorId, total: totalConEnvio, estado: "confirmado" };
+        } catch (confirmErr) {
+          const ve = confirmErr.validationErrors;
+          const mensajeReal =
+            (ve && ve.error && ve.error.message) ||
+            (ve && ve.detail) ||
+            confirmErr.message ||
+            (ve ? JSON.stringify(ve) : "") ||
+            "No se pudo confirmar el pedido.";
+          alert(mensajeReal);
+          return;
+        }
+      } else {
+        creado = await crearPedido({
+          direccion,
+          metodo_pago: metodoSeleccionado,
+          notas: notaDomiciliario,
+          items: carritoItems
+        });
+
+        await confirmarPedido(creado.id);
+
+        setPedidoBorradorId(null);
+        try {
+          localStorage.removeItem("pedidoBorradorId");
+        } catch {}
+      }
 
       setPedidosPendientes((prev) => [
         {
           id: creado.id || `JC-${Math.floor(1000 + Math.random() * 9000)}`,
           titulo: "Nuevo Pedido Reciente",
           total: creado.total || totalConEnvio,
-          estado: creado.estado || "En Preparación",
+          estado: creado.estado || "confirmado",
           tiempo: "20 - 30 min"
         },
         ...prev
       ]);
       setCarritoItems([]);
       setModalPagoAbierto(false);
+      const notificacionPedido = {
+        id: Date.now(),
+        titulo: "Pedido confirmado",
+        mensaje: `Tu pedido #${creado.id} fue confirmado correctamente.`,
+        fecha: new Date().toISOString(),
+        leida: false
+      };
+      try {
+        const previas = JSON.parse(localStorage.getItem("notificaciones_jcasas") || "[]");
+        localStorage.setItem("notificaciones_jcasas", JSON.stringify([notificacionPedido, ...previas]));
+      } catch {}
+      window.dispatchEvent(new Event("jcasas:notificaciones"));
+      await cargarPedidosCliente();
       alert(`¡Pedido creado con éxito! Total: ${(creado.total || totalConEnvio).toLocaleString()} $`);
     } catch (error) {
-      const validationErrors = error.validationErrors && error.validationErrors.error && error.validationErrors.error.details;
-      let mensaje = error.message || "No se pudo crear el pedido. Intenta de nuevo.";
-      if (validationErrors) {
-        const campos = Object.entries(validationErrors)
-          .map(([campo, valor]) => `${campo}: ${Array.isArray(valor) ? valor.join(", ") : valor}`)
-          .join("\n");
-        mensaje = `Error de validación:\n${campos}`;
+      const ve = error.validationErrors;
+      let mensaje =
+        error.message ||
+        (ve && ve.error && ve.error.message) ||
+        (ve && ve.detail) ||
+        (ve ? JSON.stringify(ve) : "") ||
+        "No se pudo crear el pedido. Intenta de nuevo.";
+      if (!error.message && ve && ve.error && ve.error.details) {
+        mensaje = `Error de validación:\n${formatearValidationErrors({ error: { details: ve.error.details } })}`;
       }
       alert(mensaje);
     }
@@ -196,6 +311,8 @@ export function useCarState() {
     setMetodoSeleccionado,
     pedidosPendientes,
     pedidosHistorial,
+    pedidoBorradorId,
+    setPedidoBorradorId,
     subtotalCarrito,
     costoEnvio,
     totalConEnvio,
@@ -205,6 +322,7 @@ export function useCarState() {
     guardarPersonalizacion,
     ejecutarCancelacionTotal,
     confirmarPagoFinal,
+    cargarPedidosCliente,
     guardarDireccion,
     abrirGoogleMaps
   };

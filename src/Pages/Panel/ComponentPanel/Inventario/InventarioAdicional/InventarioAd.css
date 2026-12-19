@@ -322,6 +322,19 @@
   transition: all 0.15s ease;
 }
 
+.quantity-control input[type="text"] {
+  width: 52px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: #2b2b2b;
+  background-color: transparent;
+  border: none;
+  outline: none;
+  padding: 0 0.15rem;
+  box-sizing: border-box;
+}
+
 .quantity-control button:hover {
   background-color: #bd732f;
   color: #ffffff;

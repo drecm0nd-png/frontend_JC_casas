@@ -1,56 +1,77 @@
 import React, { useState, useRef } from "react";
 import { createPortal } from "react-dom";
 import { Plus, CheckCircle2 } from "lucide-react";
-import BebidasSection from "../../Components/BebidasSection/BebidasSection";
 import TarjetasMenu from "../../Components/Tarjetas/TarjetasMenu";
 import LunchBuilder from "../../Components/LunchBuilder/LunchBuilder";
 import { useMenuState } from "../../Hooks/useMenuState.js";
 import { useCarState } from "../../Hooks/useCarState";
+import { formatPrice } from "../../Utils/formatPrice.js";
 import "./Menu.css";
 
 export default function Menu() {
   const {
-    datosPrincipio,
-    datosProteina,
-    datosAcompanamiento,
-    datosAdicionales,
-    cargando,
-    openPrincipio,
-    setOpenPrincipio,
-    openProteina,
-    setOpenProteina,
-    openAcompanamiento,
-    setOpenAcompanamiento,
-    modalAbierto,
-    itemSeleccionado,
-    handleAbrirModal,
-    handleCerrarModal,
-    refrescarMenu,
-  } = useMenuState();
+    datosPrincipio = [],
+    datosProteina = [],
+    datosAcompanamiento = [],
+    datosAdicionales = [],
+    cargando = false,
+    openPrincipio = false,
+    setOpenPrincipio = () => {},
+    openProteina = false,
+    setOpenProteina = () => {},
+    openAcompanamiento = false,
+    setOpenAcompanamiento = () => {},
+    modalAbierto = false,
+    itemSeleccionado = null,
+    handleAbrirModal = () => {},
+    handleCerrarModal = () => {},
+    refrescarMenu = async () => {},
+  } = useMenuState() || {};
 
   const { setCarritoItems } = useCarState();
 
   const handleAgregarAlCarrito = (almuerzos) => {
     const items = (almuerzos || []).map((alm, idx) => ({
       id: `alm-${Date.now()}-${idx}`,
+      almuerzo_id: alm.almuerzo_id ?? null,
       nombre: alm.nombre || "Almuerzo",
       precio: alm.precio || 0,
       qty: 1,
       principio: alm.principio || "",
       proteina: alm.proteina || "",
       acompanamiento: alm.acompanamiento || "",
+      principio_codigo: alm.principio_codigo || "",
+      proteina_codigo: alm.proteina_codigo || "",
+      acompanamiento_codigo: alm.acompanamiento_codigo || "",
       bebida: alm.bebida || "",
       adicional: alm.adicional || "Sin adicional",
       precioAdicional: alm.precioAdicional || 0,
+      ingredientes: [
+        String(alm.principio_codigo ?? ""),
+        String(alm.proteina_codigo ?? ""),
+        String(alm.acompanamiento_codigo ?? ""),
+      ].filter((id) => id && id.length <= 10),
+      adicionales:
+        alm.adicional && alm.adicional !== "Sin adicional" && alm.adicional_id != null
+          ? [{ adicional_id: Number(alm.adicional_id), cantidad: 1 }]
+          : [],
     }));
-    setCarritoItems((prev) => [...prev, ...items]);
+    setCarritoItems((prev) => {
+      const estabaVacio = prev.length === 0;
+      if (estabaVacio) {
+        try {
+          localStorage.removeItem("pedidoBorradorId");
+        } catch {}
+      }
+      return [...prev, ...items];
+    });
   };
 
   const [mensajeToast, setMensajeToast] = useState("");
   const toastTimerRef = useRef(null);
 
-  const handleAgregarAdicional = (item) => {
-    setMensajeToast(`Adicional agregado al carrito (${item.nombre})`);
+  const mostrarToast = (mensaje, duracion = 2800) => {
+    setMensajeToast(mensaje);
 
     if (toastTimerRef.current) {
       clearTimeout(toastTimerRef.current);
@@ -58,13 +79,26 @@ export default function Menu() {
 
     toastTimerRef.current = setTimeout(() => {
       setMensajeToast("");
-    }, 2200);
+    }, duracion);
+  };
+
+  const handleAgregarAdicional = (item) => {
+    mostrarToast(`Adicional agregado al carrito (${item.nombre})`);
+  };
+
+  const handleAlmuerzosAgregados = (cantidad) => {
+    mostrarToast(`${cantidad} producto(s) agregado(s) al carrito.`);
   };
 
   const handleAbrirModalConRefresco = async (item) => {
     await refrescarMenu();
     handleAbrirModal(item);
   };
+
+  const principiosSeguro = Array.isArray(datosPrincipio) ? datosPrincipio : [];
+  const proteinasSeguro = Array.isArray(datosProteina) ? datosProteina : [];
+  const acompanamientosSeguro = Array.isArray(datosAcompanamiento) ? datosAcompanamiento : [];
+  const adicionalesSeguro = Array.isArray(datosAdicionales) ? datosAdicionales : [];
 
   if (cargando) {
     return (
@@ -108,12 +142,12 @@ export default function Menu() {
               <span className="hero-badge">Plato Principal</span>
               <h2>Almuerzo Corriente / Ejecutivo</h2>
               <p>Incluye: 1 Principio + 1 Proteína + Acompañamiento + Bebida</p>
-              <span className="hero-price">22.500$</span>
+              <span className="hero-price">13.000$</span>
             </div>
             <button
               type="button"
               className="btn-primary-action"
-              onClick={() => handleAbrirModalConRefresco({ nombre: "Almuerzo Corriente / Ejecutivo", precio: 22500 })}
+              onClick={() => handleAbrirModalConRefresco({ id: 1, nombre: "Almuerzo Corriente / Ejecutivo", precio: 13000 })}
             >
               Armar mi Almuerzo
             </button>
@@ -132,10 +166,10 @@ export default function Menu() {
               <span>Opciones de Principio</span><span className="toggle-arrow">▼</span>
             </button>
             <div className={`cards-grid-vertical ${openPrincipio ? "is-expanded" : ""}`}>
-              {datosPrincipio.map((item) => (
+              {principiosSeguro.map((item) => (
                 <TarjetasMenu key={item.id} imagen={item.imagen} titulo={item.titulo} descripcion={item.descripcion} />
               ))}
-              {datosPrincipio.length === 0 && <p style={{ gridColumn: "1 / -1", textAlign: "center" }}>Sin principios disponibles.</p>}
+              {principiosSeguro.length === 0 && <p style={{ gridColumn: "1 / -1", textAlign: "center" }}>Sin principios disponibles.</p>}
             </div>
           </div>
 
@@ -145,10 +179,10 @@ export default function Menu() {
               <span>Opciones de Proteína</span><span className="toggle-arrow">▼</span>
             </button>
             <div className={`cards-grid-vertical ${openProteina ? "is-expanded" : ""}`}>
-              {datosProteina.map((item) => (
+              {proteinasSeguro.map((item) => (
                 <TarjetasMenu key={item.id} imagen={item.imagen} titulo={item.titulo} descripcion={item.descripcion} />
               ))}
-              {datosProteina.length === 0 && <p style={{ gridColumn: "1 / -1", textAlign: "center" }}>Sin proteínas disponibles.</p>}
+              {proteinasSeguro.length === 0 && <p style={{ gridColumn: "1 / -1", textAlign: "center" }}>Sin proteínas disponibles.</p>}
             </div>
           </div>
 
@@ -158,26 +192,26 @@ export default function Menu() {
               <span>Acompañamientos</span><span className="toggle-arrow">▼</span>
             </button>
             <div className={`cards-grid-vertical ${openAcompanamiento ? "is-expanded" : ""}`}>
-              {datosAcompanamiento.map((item) => (
+              {acompanamientosSeguro.map((item) => (
                 <TarjetasMenu key={item.id} imagen={item.imagen} titulo={item.titulo} descripcion={item.descripcion} />
               ))}
-              {datosAcompanamiento.length === 0 && <p style={{ gridColumn: "1 / -1", textAlign: "center" }}>Sin acompañamientos disponibles.</p>}
+              {acompanamientosSeguro.length === 0 && <p style={{ gridColumn: "1 / -1", textAlign: "center" }}>Sin acompañamientos disponibles.</p>}
             </div>
           </div>
         </section>
 
         {/* ADICIONALES */}
         <section id="adicionales" className="extra-section">
-          <h2 className="section-title">Adicionales: Sopas &amp; Ensaladas</h2>
+          <h2 className="section-title">Adicionales: Sopas y Bebidas</h2>
           <div className="cards-grid-3">
-            {datosAdicionales.map((item) => (
+            {adicionalesSeguro.map((item) => (
               <div key={item.id} className="extra-card">
                 <div className="extra-img">{item.imagen}</div>
                 <div className="extra-body">
                   <h4>{item.nombre}</h4>
                   <p>{item.descripcion}</p>
                   <div className="extra-footer">
-                    <span className="price">${item.precio?.toLocaleString("es-CO")}</span>
+                    <span className="price">${formatPrice(item.precio)}</span>
                     <button
                       type="button"
                       className="btn-add"
@@ -189,13 +223,11 @@ export default function Menu() {
                 </div>
               </div>
             ))}
-            {datosAdicionales.length === 0 && (
+            {adicionalesSeguro.length === 0 && (
               <p style={{ gridColumn: "1 / -1", textAlign: "center" }}>Sin adicionales disponibles.</p>
             )}
           </div>
         </section>
-
-        <BebidasSection id="bebidas" onSelectBebida={handleAgregarAdicional} />
       </div>
 
       {/* PORTAL EN document.body PARA QUE SIEMPRE APAREZCA EN LA POSICIÓN ACTUAL DE PANTALLA */}
@@ -214,20 +246,21 @@ export default function Menu() {
         isOpen={modalAbierto}
         onClose={handleCerrarModal}
         itemSeleccionado={itemSeleccionado}
-        datosPrincipio={datosPrincipio}
-        datosProteina={datosProteina}
-        datosAcompanamiento={datosAcompanamiento}
+        datosPrincipio={principiosSeguro}
+        datosProteina={proteinasSeguro}
+        datosAcompanamiento={acompanamientosSeguro}
         datosAdicionalesModal={[
           { id: 0, titulo: "Sin adicional", descripcion: "Continuar sin adicional.", precio: 0, precioTexto: "$0" },
-          ...datosAdicionales.map((item) => ({
+          ...adicionalesSeguro.map((item) => ({
             id: item.id,
             titulo: item.nombre,
             descripcion: item.descripcion,
             precio: item.precio,
-            precioTexto: `+${item.precio?.toLocaleString("es-CO")}$`,
+            precioTexto: `+${formatPrice(item.precio)}$`,
           })),
         ]}
         onAgregarAlCarrito={handleAgregarAlCarrito}
+        onAgregarExito={handleAlmuerzosAgregados}
       />
     </div>
   );

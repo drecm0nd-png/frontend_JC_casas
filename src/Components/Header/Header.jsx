@@ -15,6 +15,7 @@ import {
 } from "react-icons/fa6";
 import NotificationsDropdown from "../NotificationsDropdown/NotificationsDropdown";
 import ProfileDropdown from "../ProfileDropdown/ProfileDropdown";
+import { useNotifications } from "../../Hooks/useNotifications";
 import "./Header.css";
 
 const PROFILE_TABS = [
@@ -25,6 +26,7 @@ const PROFILE_TABS = [
 
 function Header() {
   const { isAuthenticated, logout } = useAuth();
+  const { notificaciones, tieneSinLeer, marcarTodasLeidas } = useNotifications();
   const location = useLocation();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -33,7 +35,7 @@ function Header() {
   const [showBrandMessage, setShowBrandMessage] = useState(false);
 
   const [showNotifications, setShowNotifications] = useState(false);
-  const [tieneNotificaciones, setTieneNotificaciones] = useState(true);
+  const [tieneNotificaciones, setTieneNotificaciones] = useState(tieneSinLeer);
   const notifRef = useRef(null);
   const notifBtnRef = useRef(null);
 
@@ -55,6 +57,14 @@ function Header() {
     setShowNotifications(false);
     setShowProfile(false);
   }, [location.pathname, location.search, location.hash]);
+
+  useEffect(() => {
+    const handleNotificaciones = () => {
+      setTieneNotificaciones(tieneSinLeer);
+    };
+    window.addEventListener("jcasas:notificaciones", handleNotificaciones);
+    return () => window.removeEventListener("jcasas:notificaciones", handleNotificaciones);
+  }, [tieneSinLeer]);
 
   useEffect(() => {
     if (!showNotifications && !showProfile) return;
@@ -356,13 +366,14 @@ function Header() {
                   aria-label="Notificaciones"
                   aria-expanded={showNotifications}
                   onClick={() => {
+                    const vaAAbrir = !showNotifications;
                     setShowNotifications((prev) => !prev);
                     setShowProfile(false);
-                    if (tieneNotificaciones) setTieneNotificaciones(false);
+                    if (vaAAbrir) marcarTodasLeidas();
                   }}
                 >
                   <FaBell size={16} />
-                  {tieneNotificaciones && (
+                  {tieneSinLeer && (
                     <span className="notification-badge-dot"></span>
                   )}
                 </button>
