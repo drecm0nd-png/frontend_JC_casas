@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import { FaRotate, FaClock, FaCheck, FaTruck } from "react-icons/fa6";
 import SectionCard from "../../../../Components/SectionCard/SectionCard";
 import { formatPrice } from "../../../../Utils/formatPrice.js";
+import { cancelarPedido } from "../../../../Services/PedidoService";
+import { useNotifications } from "../../../../Hooks/useNotifications";
 import "./OrdersMonitorColumn.css";
 
 const ESTADOS_PASO = [
@@ -18,8 +20,44 @@ const ESTADO_TIEMPO = {
   entregado: "Pedido entregado"
 };
 
-export default function OrdersMonitorColumn({ pedidosPendientes, pedidosHistorial }) {
+export default function OrdersMonitorColumn({ pedidosPendientes, pedidosHistorial, cargarPedidosCliente }) {
   const [openPedido, setOpenPedido] = useState(null);
+  const { agregarNotificacion } = useNotifications();
+
+  const handleCancelarPedido = async (pedidoId) => {
+    const confirmado = window.confirm("¿Estás seguro de que quieres cancelar este pedido?");
+    if (!confirmado) return;
+    try {
+      await cancelarPedido(pedidoId, "Cancelado desde el carrito");
+      await cargarPedidosCliente();
+      const ahora = Date.now();
+      localStorage.setItem("jcasas:pedidos_sync", String(ahora));
+      window.dispatchEvent(new Event("jcasas:pedidos_actualizados"));
+      try {
+        const previas = JSON.parse(localStorage.getItem("notificaciones_jcasas") || "[]");
+        localStorage.setItem("notificaciones_jcasas", JSON.stringify([{
+          id: `notif-cancel-${ahora}-${Math.floor(Math.random() * 1000)}`,
+          titulo: `Pedido #${pedidoId} cancelado`,
+          mensaje: `El pedido #${pedidoId} ha sido cancelado.`,
+          estado: "cancelado",
+          pedidoId,
+          hora: new Date().toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+          leida: false
+        }, ...previas]));
+      } catch {}
+      window.dispatchEvent(new Event("jcasas:notificaciones"));
+      agregarNotificacion({
+        pedidoId: pedidoId,
+        estado: "cancelado",
+        titulo: `Pedido #${pedidoId} cancelado`,
+        mensaje: "El pedido fue cancelado por el cliente."
+      });
+      alert(`Pedido #${pedidoId} cancelado.`);
+    } catch (err) {
+      alert("No se pudo cancelar el pedido. Intenta de nuevo.");
+      console.error("Error cancelando pedido:", err);
+    }
+  };
 
   useEffect(() => {
     const onKeyDown = (e) => {
@@ -93,6 +131,62 @@ export default function OrdersMonitorColumn({ pedidosPendientes, pedidosHistoria
           <div className="order-detail-footer">
             <span>Tiempo est: <strong>{ped.tiempo}</strong></span>
             <span className="order-detail-amount">{formatPrice(ped.total)} $</span>
+            {ped.metodoPago && (
+              <span className="order-detail-pago">Pago: <strong>{ped.metodoPago}</strong></span>
+            )}
+            {ped.direccion && (
+              <span className="order-detail-direccion">Dir: <strong>{ped.direccion}</strong></span>
+            )}
+            {ped.telefono && (
+              <span className="order-detail-telefono">Tel: <strong>{ped.telefono}</strong></span>
+            )}
+            {ped.costoEnvio != null && (
+              <span className="order-detail-costoenvio">Envío: <strong>{formatPrice(ped.costoEnvio)} $</strong></span>
+            )}
+            {Array.isArray(ped.items) && ped.items.length > 0 && (
+              <div className="order-detail-items">
+                <span className="order-detail-items-label">Ítems:</span>
+                {ped.items.map((item, i) => {
+                  const nombre = item.almuerzo_nombre || item.nombre || item.titulo || `Ítem ${i + 1}`;
+                  const ingredientes = Array.isArray(item.ingredientes) && item.ingredientes.length > 0
+                    ? item.ingredientes.join(", ")
+                    : "";
+                  const adicionales = Array.isArray(item.adicionales) && item.adicionales.length > 0
+                    ? item.adicionales.map((a) => (a.nombre || a.adicional_nombre || a)).join(", ")
+                    : "";
+                  const partes = [nombre, ingredientes, adicionales].filter(Boolean);
+                  return (
+                    <span key={i} className="order-detail-item-chip">
+                      {partes.join(" - ")}
+                    </span>
+                  );
+                })}
+              </div>
+            )}
+            {["pendiente", "confirmado", "preparacion"].includes(
+              String(ped.estado || ped.estado_actual || "").toLowerCase()
+            ) && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleCancelarPedido(ped.id);
+                }}
+                style={{
+                  marginTop: "0.6rem",
+                  padding: "0.4rem 0.85rem",
+                  borderRadius: "8px",
+                  border: "1px solid #dc2626",
+                  background: "#fee2e2",
+                  color: "#b91c1c",
+                  fontSize: "0.82rem",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                }}
+              >
+                Cancelar pedido
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -119,6 +213,30 @@ export default function OrdersMonitorColumn({ pedidosPendientes, pedidosHistoria
                   <div className="car-order-footer">
                     <span>Tiempo est: <strong>{ped.tiempo}</strong></span>
                     <span className="car-order-amount">{formatPrice(ped.total)} $</span>
+                    {["pendiente", "confirmado", "preparacion"].includes(
+                      String(ped.estado || ped.estado_actual || "").toLowerCase()
+                    ) && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleCancelarPedido(ped.id);
+                        }}
+                        style={{
+                          marginTop: "0.6rem",
+                          padding: "0.4rem 0.85rem",
+                          borderRadius: "8px",
+                          border: "1px solid #dc2626",
+                          background: "#fee2e2",
+                          color: "#b91c1c",
+                          fontSize: "0.82rem",
+                          fontWeight: 600,
+                          cursor: "pointer",
+                        }}
+                      >
+                        Cancelar pedido
+                      </button>
+                    )}
                   </div>
                   {isOpen && renderPedidoDetail(ped)}
                 </div>

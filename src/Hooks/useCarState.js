@@ -55,8 +55,14 @@ export function useCarState() {
   const cargarPedidosCliente = async () => {
     try {
       const lista = await listarPedidos();
-      const pendientes = lista.filter((p) => p.estado === "confirmado" || p.estado === "enviado");
-      const historial = lista.filter((p) => p.estado === "entregado" || p.estado === "cancelado");
+      const pendientes = lista.filter((p) => {
+        const estado = String(p.estado || p.estado_actual || "").toLowerCase();
+        return estado === "pendiente" || estado === "confirmado" || estado === "enviado" || estado === "preparacion";
+      });
+      const historial = lista.filter((p) => {
+        const estado = String(p.estado || p.estado_actual || "").toLowerCase();
+        return estado === "entregado" || estado === "cancelado";
+      });
       setPedidosPendientes(pendientes);
       setPedidosHistorial(historial);
     } catch (err) {

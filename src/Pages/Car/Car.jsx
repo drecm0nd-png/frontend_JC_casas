@@ -45,7 +45,8 @@ export default function Car() {
     setModalPagoAbierto,
     metodoSeleccionado,
     setMetodoSeleccionado,
-    confirmarPagoFinal
+    confirmarPagoFinal,
+    cargarPedidosCliente
   } = useCarState();
 
   return (
@@ -106,6 +107,7 @@ export default function Car() {
           <OrdersMonitorColumn
             pedidosPendientes={pedidosPendientes}
             pedidosHistorial={pedidosHistorial}
+            cargarPedidosCliente={cargarPedidosCliente}
           />
         </div>
       </div>

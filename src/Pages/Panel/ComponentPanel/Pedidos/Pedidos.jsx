@@ -402,6 +402,44 @@ export default function HistorialPedidos() {
                         </span>
                       </div>
 
+                      {Array.isArray(pedido.items) && pedido.items.length > 0 && (
+                        <div className="detail-info-item detail-span-full">
+                          <span className="detail-label">Ítems del Pedido</span>
+                          <div className="panel-items-list">
+                            {pedido.items.map((item, i) => {
+                              const nombre =
+                                item.almuerzo_nombre ||
+                                item.nombre ||
+                                item.titulo ||
+                                `Ítem ${i + 1}`;
+                              const ingredientes =
+                                Array.isArray(item.ingredientes) &&
+                                item.ingredientes.length > 0
+                                  ? item.ingredientes.join(", ")
+                                  : "";
+                              const adicionales =
+                                Array.isArray(item.adicionales) &&
+                                item.adicionales.length > 0
+                                  ? item.adicionales
+                                      .map(
+                                        (a) =>
+                                          a.nombre ||
+                                          a.adicional_nombre ||
+                                          a
+                                      )
+                                      .join(", ")
+                                  : "";
+                              const partes = [nombre, ingredientes, adicionales].filter(Boolean);
+                              return (
+                                <span key={i} className="panel-item-chip">
+                                  {partes.join(" - ")}
+                                </span>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
+
                       <div className="detail-info-item">
                         <span className="detail-label">
                           Precio Total del Pedido
